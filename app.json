@@ -22,7 +22,8 @@
         }
       ],
       "expo-status-bar",
-      "react-native-ble-plx"
+      "react-native-ble-plx",
+      "@react-native-community/datetimepicker"
     ]
   }
 }
