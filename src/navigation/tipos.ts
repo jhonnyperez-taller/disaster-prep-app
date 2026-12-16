@@ -18,5 +18,6 @@ export type RootStackParamList = {
   GuiaDetalle: { tipo: string };
   ModoEmergencia: { simulacro?: boolean };
   CheckIn: undefined;
+  MiQr: { personaId: string };
   CercaDeMi: undefined;
 };

@@ -1,0 +1,72 @@
+{
+  "tipo": "inundacion",
+  "titulo": "Inundación",
+  "icono": "🌊",
+  "secciones": {
+    "antes": [
+      {
+        "id": "inundacion-antes-1",
+        "texto": "Infórmate sobre el riesgo de inundación en tu zona y sus rutas de evacuación"
+      },
+      {
+        "id": "inundacion-antes-2",
+        "texto": "Guarda documentos importantes en bolsas impermeables y en un lugar alto"
+      },
+      {
+        "id": "inundacion-antes-3",
+        "texto": "Prepara una mochila de emergencia lista para salir"
+      },
+      {
+        "id": "inundacion-antes-4",
+        "texto": "Acuerda con tu familia un punto de encuentro en un lugar alto"
+      }
+    ],
+    "durante": [
+      {
+        "id": "inundacion-durante-1",
+        "texto": "Sigue las indicaciones de las autoridades y evacúa si te lo piden"
+      },
+      {
+        "id": "inundacion-durante-2",
+        "texto": "Busca un lugar alto y evita permanecer en zonas bajas"
+      },
+      {
+        "id": "inundacion-durante-3",
+        "texto": "No camines ni conduzcas por zonas inundadas"
+      },
+      {
+        "id": "inundacion-durante-4",
+        "texto": "Mantente alejado de cables eléctricos y desconecta la electricidad solo si puedes hacerlo con seguridad"
+      }
+    ],
+    "despues": [
+      {
+        "id": "inundacion-despues-1",
+        "texto": "Regresa solo cuando las autoridades indiquen que es seguro"
+      },
+      {
+        "id": "inundacion-despues-2",
+        "texto": "Evita el contacto con el agua de la inundación y con objetos que haya arrastrado"
+      },
+      {
+        "id": "inundacion-despues-3",
+        "texto": "No uses aparatos eléctricos mojados"
+      },
+      {
+        "id": "inundacion-despues-4",
+        "texto": "Para casos graves, llama al número de emergencias local"
+      }
+    ]
+  },
+  "pasos_clave": [
+    "Sigue las indicaciones de las autoridades",
+    "Dirígete a un lugar alto",
+    "No camines ni conduzcas por zonas inundadas",
+    "Aléjate de cables eléctricos",
+    "Para casos graves, llama al número de emergencias local"
+  ],
+  "fuente": "Borrador interno pendiente de revisión por la Cruz Roja. No es contenido oficial.",
+  "version": "0.1.0",
+  "estado": "borrador",
+  "fecha_revision": "2026-12-16"
+}

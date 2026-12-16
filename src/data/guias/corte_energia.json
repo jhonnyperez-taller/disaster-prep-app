@@ -1,0 +1,72 @@
+{
+  "tipo": "corte_energia",
+  "titulo": "Corte de energía",
+  "icono": "🔌",
+  "secciones": {
+    "antes": [
+      {
+        "id": "corte_energia-antes-1",
+        "texto": "Ten linternas y pilas de repuesto en un lugar conocido"
+      },
+      {
+        "id": "corte_energia-antes-2",
+        "texto": "Mantén cargados tus teléfonos y baterías externas"
+      },
+      {
+        "id": "corte_energia-antes-3",
+        "texto": "Guarda agua y alimentos que no necesiten refrigeración"
+      },
+      {
+        "id": "corte_energia-antes-4",
+        "texto": "Ten una radio de pilas para recibir información oficial"
+      }
+    ],
+    "durante": [
+      {
+        "id": "corte_energia-durante-1",
+        "texto": "Usa linternas en lugar de velas para evitar incendios"
+      },
+      {
+        "id": "corte_energia-durante-2",
+        "texto": "Desconecta los aparatos sensibles para protegerlos al volver la energía"
+      },
+      {
+        "id": "corte_energia-durante-3",
+        "texto": "Evita abrir la nevera más de lo necesario"
+      },
+      {
+        "id": "corte_energia-durante-4",
+        "texto": "Usa el teléfono con moderación para conservar la batería"
+      }
+    ],
+    "despues": [
+      {
+        "id": "corte_energia-despues-1",
+        "texto": "Reconecta los aparatos poco a poco cuando vuelva la energía"
+      },
+      {
+        "id": "corte_energia-despues-2",
+        "texto": "Revisa los alimentos refrigerados antes de consumirlos"
+      },
+      {
+        "id": "corte_energia-despues-3",
+        "texto": "Repón lo que hayas usado de tu mochila de emergencia"
+      },
+      {
+        "id": "corte_energia-despues-4",
+        "texto": "Si alguien depende de equipos eléctricos para su salud, busca ayuda llamando al número de emergencias local"
+      }
+    ]
+  },
+  "pasos_clave": [
+    "Usa linternas en lugar de velas",
+    "Desconecta los aparatos sensibles",
+    "Evita abrir la nevera más de lo necesario",
+    "Conserva la batería del teléfono",
+    "Si hay una situación grave, llama al número de emergencias local"
+  ],
+  "fuente": "Borrador interno pendiente de revisión por la Cruz Roja. No es contenido oficial.",
+  "version": "0.1.0",
+  "estado": "borrador",
+  "fecha_revision": "2026-12-16"
+}
