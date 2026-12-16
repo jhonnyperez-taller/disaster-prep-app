@@ -137,7 +137,7 @@ Completa una fila por teléfono probado:
 
 ### Limitaciones
 
-- Solo se probó compilar y los tests unitarios; **la prueba en teléfonos reales está pendiente**. Anota aquí las limitaciones que observes.
+- El APK de release con la Fase 2 se generó en local (`assembleRelease`), con los permisos Bluetooth verificados en su manifiesto y el módulo de anuncio incluido, y hay tests unitarios; **la prueba en teléfonos reales sigue pendiente**. Anota aquí las limitaciones que observes.
 - No todos los teléfonos pueden anunciar (depende del chip y del fabricante); esos solo ven a los demás.
 - Con el anuncio en baja potencia y con obstáculos, el alcance real puede ser de pocos metros.
 - No funciona con la app en segundo plano ni con la pantalla bloqueada (decisión de ahorro de batería).
@@ -187,7 +187,7 @@ Marca cada punto con el APK instalado:
 ## Límites conocidos
 
 - Solo Android 8+; sin iOS ni Expo Go.
-- «Cerca de mí» (Bluetooth) está en la Fase 2; ver la sección Bluetooth. Pendiente de probar en dos teléfonos reales.
+- «Cerca de mí» (Bluetooth) está en la Fase 2; ver la sección Bluetooth. APK generado; pendiente de probar en dos teléfonos reales.
 - Los datos no tienen copia de seguridad: desinstalar la app los borra.
 - Ícono y splash son provisionales (círculo `#3DDC84` sobre `#0B1220`).
 - El build local de release se firma con la clave de depuración salvo que sigas la sección de firma.
