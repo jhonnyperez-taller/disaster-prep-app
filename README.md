@@ -86,7 +86,63 @@ Guarda el keystore y sus contraseñas en un lugar seguro: si lo pierdes, no podr
 - **No hay red**: la app no hace ninguna llamada de red; se verifica buscando `fetch`, `axios`, `XMLHttpRequest` y `WebSocket` en `src/` sin resultados. Funciona igual en modo avión. El permiso `INTERNET` no se bloquea porque el development build lo necesita para conectarse a Metro.
 - **«Personalizar con IA» se omitió**: sin servidor propio, la clave del proveedor de IA quedaría dentro del APK y sería extraíble. Por eso no hay secretos en el repo ni en el APK.
 - **Almacenamiento local**: botiquín, plan y check-ins viven en el teléfono (AsyncStorage). No se sincronizan ni hay copia de seguridad.
-- **Permisos Android**: solo `CAMERA` (leer QR), `POST_NOTIFICATIONS` (vencimientos) y `VIBRATE`. El resto (micrófono, almacenamiento, Bluetooth y ubicación, con la salvedad de «Límites conocidos») está bloqueado en `app.json` (`blockedPermissions`); la Fase 2 (Bluetooth) deberá desbloquear los que necesite.
+- **Permisos Android**: `CAMERA` (leer QR), `POST_NOTIFICATIONS` (vencimientos), `VIBRATE` y, para «Cerca de mí», `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` (Android 12+) y ubicación (solo Android 8 a 11). El resto (micrófono, almacenamiento) está bloqueado en `app.json` (`blockedPermissions`).
+
+## Bluetooth: «Cerca de mí» (Fase 2)
+
+Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los de otros: la pantalla muestra «N personas de tu grupo cerca», con su estado (estoy bien / necesito ayuda) y una distancia **aproximada** en categorías. Funciona sin internet.
+
+### Cómo funciona
+
+- **Grupo**: cada plan tiene un código de 8 caracteres (se crea con el plan; los planes antiguos lo reciben al entrar por primera vez en «Cerca de mí»). Para unirse, la otra persona escanea el QR «Unirse al grupo» (`alertaverde://grupo?codigo=<codigo>`) o escribe el código.
+- **Por el aire** viaja solo: UUID de servicio de Alerta Verde (`6f1a7c10-5b0e-4c52-9d1e-a1e47a0b3f01`) y 8 bytes de datos de fabricante: hash de 24 bits del código de grupo, id aleatorio de 32 bits (nuevo en cada sesión) y estado. Ningún nombre ni dato personal.
+- **Escaneo** con `react-native-ble-plx`, filtrado por ese servicio. Se cuentan los dispositivos del mismo grupo vistos en los últimos 30 s; el RSSI se suaviza (media exponencial, α = 0,3).
+- **Anuncio** con un Expo Module local (`modules/alerta-verde-advertiser`, `BluetoothLeAdvertiser` de Android), no con `react-native-ble-advertiser`: ese paquete no se actualiza desde 2022 y la app usa la nueva arquitectura de React Native.
+- **Permisos**: una pantalla explica por qué antes de pedirlos. Android 12+: `BLUETOOTH_SCAN` (con `neverForLocation`), `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`. Android 8 a 11: ubicación (`maxSdkVersion` 30); la app no la usa para localizar. Se declaran con config plugins, sin editar `android/`.
+- **Ahorro de batería**: la detección se detiene al salir de la pantalla o al pasar la app a segundo plano; hay que pulsar «Iniciar detección» de nuevo.
+- **Degradación**: Bluetooth apagado, permiso negado o teléfono sin anuncio muestran un mensaje claro («Este teléfono puede ver a otros pero no anunciarse»); si puede, sigue escaneando. El resto de la app no se ve afectado.
+
+### Distancia aproximada (umbrales)
+
+| Categoría | RSSI suavizado |
+|---|---|
+| Muy cerca | ≥ -60 dBm |
+| Cerca | de -60 a -80 dBm |
+| Lejos | < -80 dBm |
+
+**La distancia es aproximada**: el RSSI varía con el modelo del teléfono, paredes, cuerpos, la caja y la orientación. Nunca se muestran metros.
+
+### Cómo probarla (dos teléfonos con el APK)
+
+- [ ] En ambos: instala el APK, crea un plan (o abre «Cerca de mí» si ya existe).
+- [ ] Teléfono A: abre «Cerca de mí» y muestra el QR del grupo. Teléfono B: «Escanear QR del grupo» (o escribe el código). Comprueba que ambos muestran el mismo código.
+- [ ] Ambos: lee la explicación, concede los permisos (en Android 12+ los tres de Bluetooth) y pulsa «Iniciar detección».
+- [ ] En menos de 30 s cada uno lista al otro como «1 persona de tu grupo cerca», con el estado elegido por el otro.
+- [ ] Cambia el estado en uno («Necesito ayuda») y comprueba que el otro lo ve cambiar.
+- [ ] Aleja los teléfonos y observa que la categoría pasa de «Muy cerca» a «Cerca»/«Lejos».
+- [ ] Un tercer teléfono (o uno de los dos) con **otro** código de grupo no debe aparecer en la lista.
+- [ ] Apaga el Bluetooth: aparece el aviso y la app sigue funcionando; al encenderlo, la detección se reanuda.
+- [ ] Niega un permiso (o revócalo en ajustes): aparece el mensaje de permiso negado y el botón de ajustes.
+- [ ] Si algún teléfono no puede anunciarse: aparece «Este teléfono puede ver a otros pero no anunciarse» y sigue escaneando.
+- [ ] Sal de la pantalla o manda la app a segundo plano: la detección se detiene.
+
+### Dispositivos probados
+
+Completa una fila por teléfono probado:
+
+| Modelo | Versión de Android | ¿Anuncia? | ¿Escanea? | Aparece en <30 s | Observaciones |
+|---|---|---|---|---|---|
+| _(pendiente)_ | | | | | |
+| _(pendiente)_ | | | | | |
+
+### Limitaciones
+
+- El APK de release con la Fase 2 se generó en local (`assembleRelease`), con los permisos Bluetooth verificados en su manifiesto y el módulo de anuncio incluido, y hay tests unitarios; **la prueba en teléfonos reales sigue pendiente**. Anota aquí las limitaciones que observes.
+- No todos los teléfonos pueden anunciar (depende del chip y del fabricante); esos solo ven a los demás.
+- Con el anuncio en baja potencia y con obstáculos, el alcance real puede ser de pocos metros.
+- No funciona con la app en segundo plano ni con la pantalla bloqueada (decisión de ahorro de batería).
+- Los dispositivos de otro grupo se descartan por el hash de 24 bits; una colisión es posible pero muy improbable.
+- Solo Android; sin iOS.
 
 ## Actualizar las guías validadas
 
@@ -131,7 +187,7 @@ Marca cada punto con el APK instalado:
 ## Límites conocidos
 
 - Solo Android 8+; sin iOS ni Expo Go.
-- «Cerca de mí» (Bluetooth) sigue como «Próximamente» hasta la Fase 2; el APK actual no declara Bluetooth, aunque `react-native-ble-plx` sigue añadiendo `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` (`uses-permission-sdk-23`), que `blockedPermissions` no puede quitar; la app nunca los solicita.
+- «Cerca de mí» (Bluetooth) está en la Fase 2; ver la sección Bluetooth. APK generado; pendiente de probar en dos teléfonos reales.
 - Los datos no tienen copia de seguridad: desinstalar la app los borra.
 - Ícono y splash son provisionales (círculo `#3DDC84` sobre `#0B1220`).
 - El build local de release se firma con la clave de depuración salvo que sigas la sección de firma.
