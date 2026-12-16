@@ -21,4 +21,5 @@ export type Plan = {
   numeroEmergencias: string;
   contactos: Contacto[];
   personas: Persona[];
+  codigoGrupo?: string; // código compartido de «Cerca de mí»; los planes antiguos no lo tienen
 };
