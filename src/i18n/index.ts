@@ -14,3 +14,8 @@ export function t(clave: ClaveTexto): string {
   }
   return valor as string;
 }
+
+// Sustituye {marcas} en un texto, p. ej. rellenar('{n} de {m}', { n: 1, m: 4 }).
+export function rellenar(texto: string, valores: Record<string, string | number>): string {
+  return texto.replace(/\{(\w+)\}/g, (_, k) => String(valores[k]));
+}

@@ -25,6 +25,7 @@ export default function Inicio() {
       <Tarjeta titulo={t('inicio.guias')} onPress={() => navigation.navigate('Guias')} />
       <Tarjeta titulo={t('inicio.botiquin')} onPress={() => navigation.navigate('Botiquin')} />
       <Tarjeta titulo={t('inicio.puntoEncuentro')} onPress={() => navigation.navigate('Plan')} />
+      <Tarjeta titulo={t('inicio.checkIn')} onPress={() => navigation.navigate('CheckIn')} />
     </Pantalla>
   );
 }

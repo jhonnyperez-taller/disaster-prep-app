@@ -10,6 +10,7 @@ import CheckIn from '../screens/CheckIn';
 import GuiaDetalle from '../screens/GuiaDetalle';
 import Guias from '../screens/Guias';
 import Inicio from '../screens/Inicio';
+import MiQr from '../screens/MiQr';
 import ModoEmergencia from '../screens/ModoEmergencia';
 import Plan from '../screens/Plan';
 import type { RootStackParamList, TabsParamList } from './tipos';
@@ -52,6 +53,7 @@ export function Navegacion() {
           options={{ title: t('modoEmergencia.titulo') }}
         />
         <Stack.Screen name="CheckIn" component={CheckIn} options={{ title: t('checkIn.titulo') }} />
+        <Stack.Screen name="MiQr" component={MiQr} options={{ title: t('checkIn.miQr') }} />
         <Stack.Screen name="CercaDeMi" component={CercaDeMi} options={{ title: t('cercaDeMi.titulo') }} />
       </Stack.Navigator>
     </NavigationContainer>
