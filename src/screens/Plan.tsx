@@ -9,6 +9,7 @@ import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { ROLES_PREDEFINIDOS } from '../data/roles';
 import { t } from '../i18n';
+import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
 
@@ -49,7 +50,7 @@ function FormPlan({ onTerminar }: { onTerminar: () => void }) {
       numeroEmergencias: numeroEmergencias.trim(),
     };
     if (plan) usePlanStore.getState().actualizarPlan(datos);
-    else usePlanStore.getState().guardarPlan({ ...datos, id: nuevoId(), contactos: [], personas: [] });
+    else usePlanStore.getState().guardarPlan({ ...datos, id: nuevoId(), codigoGrupo: nuevoCodigoGrupo(), contactos: [], personas: [] });
     onTerminar();
   };
 

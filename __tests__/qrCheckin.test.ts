@@ -1,0 +1,42 @@
+import { planDemo } from '../src/data/demo';
+import { useCheckinStore } from '../src/storage/checkinStore';
+import { analizarQr, contenidoQr } from '../src/storage/qrCheckin';
+
+const plan = planDemo();
+
+test('un QR válido del plan devuelve la persona', () => {
+  const r = analizarQr(contenidoQr(plan.id, 'demo-persona-2'), plan);
+  expect(r).toEqual({ ok: true, persona: plan.personas[1] });
+  expect(contenidoQr('demo-plan', 'demo-persona-2')).toBe(
+    'alertaverde://checkin?plan=demo-plan&persona=demo-persona-2',
+  );
+});
+
+test('un QR de otro plan se rechaza', () => {
+  expect(analizarQr(contenidoQr('otro', 'demo-persona-1'), plan)).toEqual({ ok: false, motivo: 'otroPlan' });
+});
+
+test('un QR mal formado se rechaza', () => {
+  for (const x of ['hola', 'https://x.com?plan=demo-plan&persona=a', 'alertaverde://checkin?plan=demo-plan', 'alertaverde://checkin?plan=%E0%A4%A&persona=x']) {
+    expect(analizarQr(x, plan)).toEqual({ ok: false, motivo: 'formato' });
+  }
+});
+
+test('un QR de una persona borrada se rechaza', () => {
+  expect(analizarQr(contenidoQr(plan.id, 'borrada'), plan)).toEqual({ ok: false, motivo: 'personaBorrada' });
+});
+
+test('marcar dos veces no cambia nada; desmarcar y reiniciar', () => {
+  const s = useCheckinStore.getState();
+  s.reiniciar();
+  s.marcar('a');
+  const hora = useCheckinStore.getState().llegadas.a;
+  s.marcar('a');
+  expect(Object.keys(useCheckinStore.getState().llegadas)).toEqual(['a']);
+  expect(useCheckinStore.getState().llegadas.a).toBe(hora);
+  s.marcar('b');
+  s.desmarcar('a');
+  expect(Object.keys(useCheckinStore.getState().llegadas)).toEqual(['b']);
+  s.reiniciar();
+  expect(useCheckinStore.getState().llegadas).toEqual({});
+});

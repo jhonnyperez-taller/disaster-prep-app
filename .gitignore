@@ -4,13 +4,15 @@ node_modules/
 # entorno y secretos
 .env
 .env.*
+!.env.example
 
 # Expo / nativo generado
 .expo/
 dist/
 web-build/
-android/
-ios/
+/android/
+/ios/
+modules/**/build/
 
 # artefactos de build
 *.apk

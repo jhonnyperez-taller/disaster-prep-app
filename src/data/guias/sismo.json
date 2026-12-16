@@ -1,0 +1,76 @@
+{
+  "tipo": "sismo",
+  "titulo": "Sismo",
+  "icono": "🌍",
+  "secciones": {
+    "antes": [
+      {
+        "id": "sismo-antes-1",
+        "texto": "Identifica en tu casa los lugares seguros, lejos de ventanas y objetos que puedan caer"
+      },
+      {
+        "id": "sismo-antes-2",
+        "texto": "Fija a la pared los muebles altos y objetos pesados"
+      },
+      {
+        "id": "sismo-antes-3",
+        "texto": "Acuerda con tu familia un punto de encuentro y una ruta de salida"
+      },
+      {
+        "id": "sismo-antes-4",
+        "texto": "Ten a mano una mochila de emergencia y revisa su contenido de vez en cuando"
+      }
+    ],
+    "durante": [
+      {
+        "id": "sismo-durante-1",
+        "texto": "Mantén la calma y no corras hacia las salidas"
+      },
+      {
+        "id": "sismo-durante-2",
+        "texto": "Protégete la cabeza y el cuello y aléjate de ventanas y objetos que puedan caer"
+      },
+      {
+        "id": "sismo-durante-3",
+        "texto": "Si estás afuera, aléjate de edificios, postes y cables"
+      },
+      {
+        "id": "sismo-durante-4",
+        "texto": "Si vas en un vehículo, detente en un lugar abierto y permanece dentro"
+      }
+    ],
+    "despues": [
+      {
+        "id": "sismo-despues-1",
+        "texto": "Revisa si hay personas heridas y ayuda en lo básico mientras llega asistencia"
+      },
+      {
+        "id": "sismo-despues-2",
+        "texto": "Para casos graves, llama al número de emergencias local"
+      },
+      {
+        "id": "sismo-despues-3",
+        "texto": "Prepárate para posibles réplicas y evita edificios dañados"
+      },
+      {
+        "id": "sismo-despues-4",
+        "texto": "Si hueles gas o ves daños en la instalación eléctrica, sal del lugar y avisa a las autoridades"
+      },
+      {
+        "id": "sismo-despues-5",
+        "texto": "Escucha las indicaciones oficiales y usa mensajes de texto en vez de llamadas largas"
+      }
+    ]
+  },
+  "pasos_clave": [
+    "Mantén la calma",
+    "Protégete la cabeza y el cuello",
+    "Aléjate de ventanas y objetos que puedan caer",
+    "Cuando pare el temblor, sal con cuidado hacia el punto de encuentro",
+    "Para casos graves, llama al número de emergencias local"
+  ],
+  "fuente": "Borrador interno pendiente de revisión por la Cruz Roja. No es contenido oficial.",
+  "version": "0.1.0",
+  "estado": "borrador",
+  "fecha_revision": "2026-12-16"
+}
