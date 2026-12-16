@@ -4,6 +4,7 @@ node_modules/
 # entorno y secretos
 .env
 .env.*
+!.env.example
 
 # Expo / nativo generado
 .expo/
