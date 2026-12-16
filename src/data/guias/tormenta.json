@@ -1,0 +1,72 @@
+{
+  "tipo": "tormenta",
+  "titulo": "Tormenta",
+  "icono": "⛈️",
+  "secciones": {
+    "antes": [
+      {
+        "id": "tormenta-antes-1",
+        "texto": "Infórmate sobre los avisos del servicio meteorológico"
+      },
+      {
+        "id": "tormenta-antes-2",
+        "texto": "Asegura o guarda objetos que el viento pueda arrastrar"
+      },
+      {
+        "id": "tormenta-antes-3",
+        "texto": "Revisa techos, ventanas y desagües"
+      },
+      {
+        "id": "tormenta-antes-4",
+        "texto": "Ten a mano linterna, radio de pilas y una mochila de emergencia"
+      }
+    ],
+    "durante": [
+      {
+        "id": "tormenta-durante-1",
+        "texto": "Permanece en un lugar cerrado y seguro, lejos de ventanas"
+      },
+      {
+        "id": "tormenta-durante-2",
+        "texto": "Evita usar aparatos conectados a la red eléctrica"
+      },
+      {
+        "id": "tormenta-durante-3",
+        "texto": "No te refugies bajo árboles ni estructuras metálicas"
+      },
+      {
+        "id": "tormenta-durante-4",
+        "texto": "Si estás en un vehículo, detente en un lugar seguro y permanece dentro"
+      }
+    ],
+    "despues": [
+      {
+        "id": "tormenta-despues-1",
+        "texto": "Evita zonas con árboles caídos, cables sueltos o estructuras dañadas"
+      },
+      {
+        "id": "tormenta-despues-2",
+        "texto": "Revisa tu casa en busca de daños antes de usarla con normalidad"
+      },
+      {
+        "id": "tormenta-despues-3",
+        "texto": "Mantente informado por canales oficiales"
+      },
+      {
+        "id": "tormenta-despues-4",
+        "texto": "Para casos graves, llama al número de emergencias local"
+      }
+    ]
+  },
+  "pasos_clave": [
+    "Permanece en un lugar cerrado y seguro",
+    "Aléjate de ventanas",
+    "No te refugies bajo árboles ni estructuras metálicas",
+    "Evita usar aparatos conectados a la red eléctrica",
+    "Mantente informado por canales oficiales"
+  ],
+  "fuente": "Borrador interno pendiente de revisión por la Cruz Roja. No es contenido oficial.",
+  "version": "0.1.0",
+  "estado": "borrador",
+  "fecha_revision": "2026-12-16"
+}

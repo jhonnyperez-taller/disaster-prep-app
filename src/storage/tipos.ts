@@ -5,6 +5,7 @@ export type KitItem = {
   unidad?: string;
   fechaVencimiento?: string; // ISO
   notas?: string;
+  avisado?: string; // fechaVencimiento para la que ya se mostró el aviso inmediato
 };
 
 export type Contacto = { id: string; nombre: string; telefono: string; relacion?: string };
@@ -20,4 +21,5 @@ export type Plan = {
   numeroEmergencias: string;
   contactos: Contacto[];
   personas: Persona[];
+  codigoGrupo?: string; // código compartido de «Cerca de mí»; los planes antiguos no lo tienen
 };
