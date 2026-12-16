@@ -4,13 +4,11 @@ App Android de preparación ante desastres que funciona **100 % sin conexión**:
 
 ## Funciones
 
-- **Guías** por tipo de evento (contenido local en JSON).
-- **Botiquín**: ítems, cantidades y fecha de vencimiento con notificación local.
+- **Guías** por tipo de evento (sismo, incendio, inundación, tormenta, corte de energía), con checklist; contenido local en JSON.
+- **Botiquín**: ítems, cantidades y fecha de vencimiento con notificación local y botón «Probar aviso de vencimiento».
 - **Plan**: punto de encuentro, ruta de evacuación, contactos, personas y roles.
-- **Modo emergencia**: acceso rápido al plan y a los números clave.
+- **Modo emergencia**: pasos clave del evento, punto de encuentro, contador y llamadas; con «Simular emergencia» para practicar.
 - **Check-in por QR**: cada persona muestra su QR y se registra al escanearlo en el punto de encuentro.
-
-> Estado de esta rama: Plan y Check-in por QR están implementados; Guías, Botiquín y Modo emergencia aún son pantallas «Próximamente» y no hay notificaciones de vencimiento. Ver «Límites conocidos».
 
 ## Requisitos
 
@@ -85,21 +83,35 @@ Guarda el keystore y sus contraseñas en un lugar seguro: si lo pierdes, no podr
 
 ## Decisiones del modo offline
 
-- **No hay red**: el APK de release no declara el permiso `INTERNET` y `src/` no contiene llamadas de red (`fetch`, `axios`, `XMLHttpRequest`, `WebSocket`). Funciona igual en modo avión.
+- **No hay red**: la app no hace ninguna llamada de red; se verifica buscando `fetch`, `axios`, `XMLHttpRequest` y `WebSocket` en `src/` sin resultados. Funciona igual en modo avión. El permiso `INTERNET` no se bloquea porque el development build lo necesita para conectarse a Metro.
 - **«Personalizar con IA» se omitió**: sin servidor propio, la clave del proveedor de IA quedaría dentro del APK y sería extraíble. Por eso no hay secretos en el repo ni en el APK.
 - **Almacenamiento local**: botiquín, plan y check-ins viven en el teléfono (AsyncStorage). No se sincronizan ni hay copia de seguridad.
-- **Permisos Android**: solo `CAMERA` (leer QR), `POST_NOTIFICATIONS` (vencimientos) y `VIBRATE`. El resto (internet, micrófono, almacenamiento, ubicación, Bluetooth) está bloqueado en `app.json` (`blockedPermissions`); la Fase 2 (Bluetooth) deberá desbloquear los que necesite.
+- **Permisos Android**: solo `CAMERA` (leer QR), `POST_NOTIFICATIONS` (vencimientos) y `VIBRATE`. El resto (micrófono, almacenamiento, Bluetooth y ubicación, con la salvedad de «Límites conocidos») está bloqueado en `app.json` (`blockedPermissions`); la Fase 2 (Bluetooth) deberá desbloquear los que necesite.
 
 ## Actualizar las guías validadas
 
 Las guías son JSON locales; actualizarlas no requiere cambiar código:
 
-1. Reemplaza los JSON de guías en el repo por la versión validada, respetando el esquema vigente.
-2. Cambia el estado de cada guía a `validado`.
-3. Sube la versión y la fecha del contenido.
+1. Reemplaza el JSON de cada tipo en `src/data/guias/<tipo>.json` (`sismo`, `incendio`, `inundacion`, `tormenta`, `corte_energia`) por la versión validada. Esquema (definido en `src/data/guias.ts`):
+
+   | Campo | Contenido |
+   |---|---|
+   | `tipo` | uno de `TIPOS_GUIA` |
+   | `titulo` | texto no vacío |
+   | `icono` | opcional, texto (emoji) |
+   | `secciones` | `antes`, `durante`, `despues`: listas de pasos `{ "id", "texto" }`; los `id` son únicos en toda la guía |
+   | `pasos_clave` | exactamente 5 textos (los usa el modo emergencia) |
+   | `fuente` | texto no vacío |
+   | `version` | semver, p. ej. `1.2.0` |
+   | `estado` | `borrador` o `validado` |
+   | `fecha_revision` | fecha ISO, p. ej. `2026-12-16` |
+
+   **Una guía que no cumple el esquema no se muestra en la app.** Ejecuta `npm test` para comprobarlo antes de generar el APK.
+2. Cambia `estado` a `"validado"`.
+3. Sube `version` y actualiza `fecha_revision`.
 4. Sube `version` y `android.versionCode` en `app.json` y regenera el APK (opción A o B).
 
-> **Pendiente:** el módulo de guías (JSON y esquema) no está en esta rama, así que no se puede documentar aquí la ruta ni el esquema exactos. Completar este apartado cuando se integre.
+Para **añadir un tipo nuevo** hay que tocar código: agregarlo a `TIPOS_GUIA` y su `import` del JSON en `src/data/guias.ts`.
 
 ## Checklist de verificación en el teléfono real
 
@@ -107,19 +119,19 @@ Marca cada punto con el APK instalado:
 
 - [ ] Instala el APK y la app abre con el icono y la pantalla de inicio verde sobre azul oscuro.
 - [ ] Activa el **modo avión** (también Wi-Fi y Bluetooth apagados) y mantenlo durante toda la prueba.
-- [ ] Recorre las **guías**: abren y se leen sin red.
-- [ ] **Botiquín**: crea, edita y borra un ítem; asigna una fecha de vencimiento.
+- [ ] Recorre las **guías**: abre cada una (antes/durante/después), marca y desmarca la checklist y usa «Reiniciar checklist».
+- [ ] **Botiquín**: crea, edita y borra un ítem, asigna fecha de vencimiento; usa la plantilla sugerida y «Probar aviso de vencimiento» (concede el permiso de notificaciones).
 - [ ] **Plan**: edita punto de encuentro, ruta, contactos y personas con roles.
-- [ ] **Modo emergencia**: abre y muestra plan y números clave.
-- [ ] **Check-in QR**: muestra el QR de una persona y escanéalo con otro teléfono (permite la cámara); comprueba el registro y la vibración.
+- [ ] **Modo emergencia**: actívalo desde Inicio, revisa los pasos clave, el punto de encuentro, el contador, «Llamar a un contacto» y «Emergencias»; sal con «Salir».
+- [ ] **Simular emergencia**: debe verse la marca SIMULACRO.
+- [ ] **Check-in QR**: muestra el QR de una persona y escanéalo con otro teléfono (permite la cámara); comprueba el registro y la vibración; prueba también marcar a mano y «Reiniciar check-in».
 - [ ] Cierra la app desde recientes y reábrela: botiquín, plan y check-ins siguen ahí.
-- [ ] **Notificación de vencimiento**: pon un ítem que venza pronto, concede el permiso de notificaciones y comprueba que llega el aviso.
+- [ ] **Notificación de vencimiento real**: pon un ítem que venza pronto y comprueba que llega el aviso programado.
 
 ## Límites conocidos
 
 - Solo Android 8+; sin iOS ni Expo Go.
-- Guías, Botiquín, Modo emergencia y notificaciones de vencimiento aún no están en esta rama (pantallas «Próximamente»).
-- «Cerca de mí» (Bluetooth) llega en la Fase 2; el APK actual no pide permisos de Bluetooth ni ubicación.
+- «Cerca de mí» (Bluetooth) sigue como «Próximamente» hasta la Fase 2; el APK actual no declara Bluetooth, aunque `react-native-ble-plx` sigue añadiendo `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` (`uses-permission-sdk-23`), que `blockedPermissions` no puede quitar; la app nunca los solicita.
 - Los datos no tienen copia de seguridad: desinstalar la app los borra.
 - Ícono y splash son provisionales (círculo `#3DDC84` sobre `#0B1220`).
 - El build local de release se firma con la clave de depuración salvo que sigas la sección de firma.
