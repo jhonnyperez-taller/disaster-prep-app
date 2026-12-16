@@ -1,0 +1,76 @@
+{
+  "tipo": "incendio",
+  "titulo": "Incendio",
+  "icono": "🔥",
+  "secciones": {
+    "antes": [
+      {
+        "id": "incendio-antes-1",
+        "texto": "Conoce las salidas de tu casa o lugar de trabajo y mantenlas despejadas"
+      },
+      {
+        "id": "incendio-antes-2",
+        "texto": "Revisa que las instalaciones eléctricas y de gas estén en buen estado"
+      },
+      {
+        "id": "incendio-antes-3",
+        "texto": "Guarda los materiales inflamables lejos de fuentes de calor"
+      },
+      {
+        "id": "incendio-antes-4",
+        "texto": "Acuerda con tu familia una ruta de evacuación y un punto de encuentro"
+      }
+    ],
+    "durante": [
+      {
+        "id": "incendio-durante-1",
+        "texto": "Da la alarma y avisa a las personas cercanas"
+      },
+      {
+        "id": "incendio-durante-2",
+        "texto": "Sal de inmediato por la ruta más segura y no te detengas a recoger objetos"
+      },
+      {
+        "id": "incendio-durante-3",
+        "texto": "Si hay humo, agáchate y avanza cerca del suelo"
+      },
+      {
+        "id": "incendio-durante-4",
+        "texto": "Antes de abrir una puerta, comprueba con el dorso de la mano si está caliente"
+      },
+      {
+        "id": "incendio-durante-5",
+        "texto": "Llama al número de emergencias local desde un lugar seguro"
+      }
+    ],
+    "despues": [
+      {
+        "id": "incendio-despues-1",
+        "texto": "No regreses al lugar hasta que las autoridades lo permitan"
+      },
+      {
+        "id": "incendio-despues-2",
+        "texto": "Si alguien está herido, busca ayuda de inmediato llamando al número de emergencias local"
+      },
+      {
+        "id": "incendio-despues-3",
+        "texto": "Avisa a tus contactos que estás a salvo"
+      },
+      {
+        "id": "incendio-despues-4",
+        "texto": "Pide una revisión de la instalación antes de volver a usarla"
+      }
+    ]
+  },
+  "pasos_clave": [
+    "Da la alarma y avisa a los demás",
+    "Sal de inmediato por la ruta más segura",
+    "Si hay humo, avanza agachado cerca del suelo",
+    "No regreses por objetos",
+    "Llama al número de emergencias local desde un lugar seguro"
+  ],
+  "fuente": "Borrador interno pendiente de revisión por la Cruz Roja. No es contenido oficial.",
+  "version": "0.1.0",
+  "estado": "borrador",
+  "fecha_revision": "2026-12-16"
+}
