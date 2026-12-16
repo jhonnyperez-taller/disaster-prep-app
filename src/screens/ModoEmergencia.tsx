@@ -1,6 +1,151 @@
-import { Proximamente } from '../components/Proximamente';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useKeepAwake } from 'expo-keep-awake';
+import { useEffect, useState } from 'react';
+import { Alert, Linking, Modal, StyleSheet, Text } from 'react-native';
+
+import { Boton } from '../components/Boton';
+import { Pantalla } from '../components/Pantalla';
+import { temaAltoContraste as tema } from '../components/tema';
+import { obtenerGuia, TIPOS_GUIA } from '../data/guias';
 import { t } from '../i18n';
+import type { RootStackParamList } from '../navigation/tipos';
+import { usePlanStore } from '../storage/planStore';
+import { formatearTiempo, segundosTranscurridos, Sesion, useSesionStore } from '../storage/sesionStore';
+
+const llamar = (telefono: string) => Linking.openURL(`tel:${telefono.replace(/\s/g, '')}`);
+
+function Selector({ simulacro }: { simulacro: boolean }) {
+  const iniciar = useSesionStore((s) => s.iniciar);
+  return (
+    <Pantalla tema={tema}>
+      <Text style={styles.titulo}>{t('modoEmergencia.elegirEvento')}</Text>
+      {simulacro ? <Text style={styles.marca}>{t('modoEmergencia.simulacro')}</Text> : null}
+      {TIPOS_GUIA.map((tipo) => (
+        <Boton
+          key={tipo}
+          grande
+          tema={tema}
+          titulo={obtenerGuia(tipo)?.titulo ?? tipo}
+          onPress={() => iniciar(tipo, simulacro)}
+        />
+      ))}
+      {simulacro ? null : <SimularLink />}
+    </Pantalla>
+  );
+}
+
+// «Simular emergencia» desde el selector: vuelve a abrir el selector como simulacro.
+function SimularLink() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  return (
+    <Boton
+      tema={tema}
+      titulo={t('inicio.simular')}
+      accessibilityLabel={t('inicio.simularAyuda')}
+      onPress={() => navigation.setParams({ simulacro: true })}
+    />
+  );
+}
+
+function Activa({ sesion }: { sesion: Sesion }) {
+  useKeepAwake();
+  const navigation = useNavigation();
+  const terminar = useSesionStore((s) => s.terminar);
+  const plan = usePlanStore((s) => s.plan);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [eligiendo, setEligiendo] = useState(false);
+
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const guia = obtenerGuia(sesion.tipo);
+  const contactos = plan?.contactos ?? [];
+  const tiempo = formatearTiempo(segundosTranscurridos(sesion.activadaEn, ahora));
+
+  const salir = () =>
+    Alert.alert(t('modoEmergencia.salirTitulo'), t('modoEmergencia.salirAviso'), [
+      { text: t('modoEmergencia.cancelar'), style: 'cancel' },
+      {
+        text: t('modoEmergencia.salir'),
+        style: 'destructive',
+        onPress: () => {
+          terminar();
+          if (navigation.canGoBack()) navigation.goBack();
+        },
+      },
+    ]);
+
+  return (
+    <Pantalla tema={tema}>
+      {sesion.simulacro ? <Text style={styles.marca}>{t('modoEmergencia.simulacro')}</Text> : null}
+      <Text style={styles.titulo}>{guia?.titulo ?? t('modoEmergencia.sinGuia')}</Text>
+      <Text
+        accessibilityRole="timer"
+        accessibilityLabel={`${t('modoEmergencia.tiempo')}: ${tiempo}`}
+        style={styles.contador}
+      >
+        {tiempo}
+      </Text>
+      {guia?.pasos_clave.map((paso, i) => (
+        <Text key={i} style={styles.paso}>{`${i + 1}. ${paso}`}</Text>
+      ))}
+      <Text style={styles.paso}>
+        {plan?.puntoEncuentro?.trim()
+          ? `${t('modoEmergencia.puntoEncuentro')}: ${plan.puntoEncuentro}`
+          : t('modoEmergencia.sinPuntoEncuentro')}
+      </Text>
+      {contactos.length > 0 ? (
+        <Boton grande tema={tema} titulo={t('modoEmergencia.llamarContacto')} onPress={() => setEligiendo(true)} />
+      ) : (
+        <Text style={styles.paso}>{t('modoEmergencia.sinContactos')}</Text>
+      )}
+      {plan?.numeroEmergencias?.trim() ? (
+        <Boton
+          grande
+          tema={tema}
+          titulo={`${t('modoEmergencia.emergencias')} ${plan.numeroEmergencias}`}
+          accessibilityLabel={`${t('modoEmergencia.emergenciasAyuda')} ${plan.numeroEmergencias}`}
+          onPress={() => llamar(plan.numeroEmergencias)}
+        />
+      ) : (
+        <Text style={styles.paso}>{t('modoEmergencia.sinNumero')}</Text>
+      )}
+      <Boton grande tema={tema} titulo={t('modoEmergencia.salir')} onPress={salir} />
+
+      <Modal visible={eligiendo} animationType="slide" onRequestClose={() => setEligiendo(false)}>
+        <Pantalla tema={tema}>
+          <Text style={styles.titulo}>{t('modoEmergencia.elegirContacto')}</Text>
+          {contactos.map((c) => (
+            <Boton
+              key={c.id}
+              grande
+              tema={tema}
+              titulo={`${t('modoEmergencia.llamar')} ${c.nombre}`}
+              onPress={() => {
+                setEligiendo(false);
+                llamar(c.telefono);
+              }}
+            />
+          ))}
+          <Boton grande tema={tema} titulo={t('modoEmergencia.cancelar')} onPress={() => setEligiendo(false)} />
+        </Pantalla>
+      </Modal>
+    </Pantalla>
+  );
+}
 
 export default function ModoEmergencia() {
-  return <Proximamente titulo={t('modoEmergencia.titulo')} />;
+  const { params } = useRoute<NativeStackScreenProps<RootStackParamList, 'ModoEmergencia'>['route']>();
+  const sesion = useSesionStore((s) => s.sesion);
+  return sesion ? <Activa sesion={sesion} /> : <Selector simulacro={!!params?.simulacro} />;
 }
+
+const styles = StyleSheet.create({
+  titulo: { color: tema.texto, fontSize: 32, fontWeight: '800' },
+  marca: { color: tema.aviso, fontSize: 28, fontWeight: '800', borderWidth: 2, borderColor: tema.aviso, padding: 8, textAlign: 'center' },
+  contador: { color: tema.acento, fontSize: 48, fontWeight: '800' },
+  paso: { color: tema.texto, fontSize: 24 },
+});

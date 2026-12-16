@@ -21,6 +21,11 @@ export default function Inicio() {
         accessibilityLabel={t('inicio.modoEmergenciaAyuda')}
         onPress={() => navigation.navigate('ModoEmergencia', {})}
       />
+      <Boton
+        titulo={t('inicio.simular')}
+        accessibilityLabel={t('inicio.simularAyuda')}
+        onPress={() => navigation.navigate('ModoEmergencia', { simulacro: true })}
+      />
       <Encabezado titulo={t('inicio.accesosRapidos')} />
       <Tarjeta titulo={t('inicio.guias')} onPress={() => navigation.navigate('Guias')} />
       <Tarjeta titulo={t('inicio.botiquin')} onPress={() => navigation.navigate('Botiquin')} />

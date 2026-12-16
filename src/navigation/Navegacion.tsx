@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { temaNormal } from '../components/tema';
 import { t } from '../i18n';
+import { useSesionStore } from '../storage/sesionStore';
 import Botiquin from '../screens/Botiquin';
 import CercaDeMi from '../screens/CercaDeMi';
 import CheckIn from '../screens/CheckIn';
@@ -40,9 +41,16 @@ function Tabs() {
   );
 }
 
+// Con una sesión de emergencia activa, la app abre directo en el modo emergencia.
+function estadoInicial() {
+  const sesion = useSesionStore.getState().sesion;
+  if (!sesion) return undefined;
+  return { routes: [{ name: 'Tabs' }, { name: 'ModoEmergencia', params: { simulacro: sesion.simulacro } }] };
+}
+
 export function Navegacion() {
   return (
-    <NavigationContainer theme={tema}>
+    <NavigationContainer theme={tema} initialState={estadoInicial()}>
       <Stack.Navigator>
         <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="GuiaDetalle" component={GuiaDetalle} options={{ title: t('guiaDetalle.titulo') }} />
