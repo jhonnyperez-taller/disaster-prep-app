@@ -1,0 +1,36 @@
+# dependencias
+node_modules/
+
+# entorno y secretos
+.env
+.env.*
+
+# Expo / nativo generado
+.expo/
+dist/
+web-build/
+android/
+ios/
+
+# artefactos de build
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# logs y sistema
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+.DS_Store
+coverage/
+
+# TypeScript
+*.tsbuildinfo

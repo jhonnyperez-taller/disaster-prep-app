@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Alerta Verde",
+    "slug": "alerta-verde",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": [
+      "android"
+    ],
+    "backgroundColor": "#0B1220",
+    "android": {
+      "package": "com.alertaverde.app"
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      "expo-status-bar",
+      "react-native-ble-plx"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+// Único lugar con textos visibles de la app (español). Agrupados por pantalla.
+export const es = {
+  comun: {
+    proximamente: 'Próximamente',
+    volver: 'Volver',
+  },
+  aviso: {
+    orientativo:
+      'Las guías son orientativas y no sustituyen las indicaciones de las autoridades ni de los servicios de emergencia',
+  },
+  tabs: {
+    inicio: 'Inicio',
+    guias: 'Guías',
+    botiquin: 'Botiquín',
+    plan: 'Plan',
+  },
+  inicio: {
+    titulo: 'Alerta Verde',
+    subtitulo: 'Prepárate y responde ante desastres, incluso sin conexión',
+    modoEmergencia: 'Modo emergencia',
+    modoEmergenciaAyuda: 'Abre el modo de emergencia',
+    accesosRapidos: 'Accesos rápidos',
+    guias: 'Guías',
+    botiquin: 'Botiquín',
+    puntoEncuentro: 'Punto de encuentro',
+  },
+  guias: { titulo: 'Guías' },
+  guiaDetalle: { titulo: 'Guía' },
+  botiquin: { titulo: 'Botiquín' },
+  plan: { titulo: 'Plan' },
+  modoEmergencia: { titulo: 'Modo emergencia' },
+  checkIn: { titulo: 'Check-in' },
+  cercaDeMi: { titulo: 'Cerca de mí' },
+  roles: {
+    lider: 'Líder de evacuación',
+    botiquin: 'Botiquín',
+    comunicacion: 'Comunicación',
+  },
+  demo: {
+    plan: {
+      nombreLugar: 'Casa de la familia',
+      puntoEncuentro: 'Parque central, frente a la fuente',
+      rutaEvacuacion: 'Salir por la puerta principal, girar a la derecha y caminar dos cuadras hasta el parque',
+      numeroEmergencias: '911',
+      contacto1: 'María Gómez',
+      contacto1Relacion: 'Hermana',
+      contacto2: 'Carlos Ruiz',
+      contacto2Relacion: 'Vecino',
+      persona1: 'Ana',
+      persona2: 'Luis',
+      persona3: 'Sofía',
+      persona4: 'Pedro',
+    },
+    botiquin: {
+      venda: 'Venda',
+      gasa: 'Gasa estéril',
+      alcohol: 'Alcohol',
+      linterna: 'Linterna',
+      agua: 'Agua potable',
+      pilas: 'Pilas',
+      silbato: 'Silbato',
+      medicinas: 'Medicinas personales',
+      unidadLitros: 'litros',
+      unidadPares: 'pares',
+      unidadUnidades: 'unidades',
+    },
+  },
+} as const;
