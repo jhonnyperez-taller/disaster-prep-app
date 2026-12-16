@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { Encabezado } from '../components/Encabezado';
+import { EscanerQr } from '../components/EscanerQr';
 import { Pantalla } from '../components/Pantalla';
 import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
@@ -12,12 +14,15 @@ import { t } from '../i18n';
 import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
+import { analizarQrPlan, contenidoQrPlan, importarPlan, MAX_QR } from '../storage/qrPlan';
 
 type Vista =
   | { tipo: 'ver' }
   | { tipo: 'plan' }
   | { tipo: 'contacto'; id?: string }
-  | { tipo: 'persona'; id?: string };
+  | { tipo: 'persona'; id?: string }
+  | { tipo: 'compartir' }
+  | { tipo: 'unirse' };
 
 const tema = temaNormal;
 
@@ -138,6 +143,56 @@ function FormPersona({ id, onTerminar }: { id?: string; onTerminar: () => void }
   );
 }
 
+function CompartirPlan({ onTerminar }: { onTerminar: () => void }) {
+  const plan = usePlanStore((s) => s.plan);
+  const { width } = useWindowDimensions();
+  if (!plan) return null;
+  const contenido = contenidoQrPlan(plan);
+  return (
+    <>
+      {contenido.length > MAX_QR ? (
+        <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 16 }}>{t('plan.qrDemasiadoGrande')}</Text>
+      ) : (
+        <>
+          <Text style={{ color: tema.texto, fontSize: 16 }}>{t('plan.compartirAyuda')}</Text>
+          <View accessible accessibilityLabel={t('plan.qrPlan')} style={styles.marco}>
+            <QRCode value={contenido} size={width - 64} ecl="L" backgroundColor="#FFFFFF" color="#000000" />
+          </View>
+        </>
+      )}
+      <Boton titulo={t('comun.volver')} onPress={onTerminar} />
+    </>
+  );
+}
+
+function UnirsePlan({ onTerminar }: { onTerminar: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const leido = useRef(false); // la cámara puede avisar varias veces del mismo QR
+
+  const alLeer = (contenido: string) => {
+    if (leido.current) return;
+    leido.current = true;
+    const r = analizarQrPlan(contenido);
+    if (!r.ok) {
+      return setError({ formato: t('plan.errorQrFormato'), version: t('plan.errorQrVersion'), incompleto: t('plan.errorQrIncompleto') }[r.motivo]);
+    }
+    onTerminar();
+    if (!usePlanStore.getState().plan) return importarPlan(r.plan);
+    Alert.alert(t('plan.reemplazarTitulo'), t('plan.reemplazarAviso'), [
+      { text: t('plan.cancelar'), style: 'cancel' },
+      { text: t('plan.reemplazar'), style: 'destructive', onPress: () => importarPlan(r.plan) },
+    ]);
+  };
+
+  if (!error) return <EscanerQr onLeido={alLeer} onCerrar={onTerminar} />;
+  return (
+    <>
+      <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 16, fontWeight: '600' }}>{error}</Text>
+      <Boton titulo={t('comun.volver')} onPress={onTerminar} />
+    </>
+  );
+}
+
 function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   return <Tarjeta titulo={titulo} descripcion={valor} />;
 }
@@ -159,6 +214,7 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       <>
         <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('plan.vacio')}</Text>
         <Boton titulo={t('plan.crear')} onPress={() => ir({ tipo: 'plan' })} />
+        <Boton titulo={t('plan.unirse')} onPress={() => ir({ tipo: 'unirse' })} />
       </>
     );
   }
@@ -171,6 +227,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       { text: t('plan.borrar'), style: 'destructive', onPress: () => store.eliminarPersona(id) },
     ]);
 
+  const compartir = () => {
+    // Los planes antiguos y el demo no tienen código de grupo; el QR lo necesita.
+    if (!plan.codigoGrupo) store.actualizarPlan({ codigoGrupo: nuevoCodigoGrupo() });
+    ir({ tipo: 'compartir' });
+  };
+
   return (
     <>
       <Dato titulo={t('plan.lugar')} valor={plan.nombreLugar} />
@@ -178,6 +240,8 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       {plan.rutaEvacuacion ? <Dato titulo={t('plan.ruta')} valor={plan.rutaEvacuacion} /> : null}
       {plan.numeroEmergencias ? <Dato titulo={t('plan.numeroEmergencias')} valor={plan.numeroEmergencias} /> : null}
       <Boton titulo={t('plan.editar')} onPress={() => ir({ tipo: 'plan' })} />
+      <Boton titulo={t('plan.compartir')} onPress={compartir} />
+      <Boton titulo={t('plan.unirse')} onPress={() => ir({ tipo: 'unirse' })} />
 
       <Text accessibilityRole="header" style={styles.seccion}>{t('plan.contactos')}</Text>
       {plan.contactos.length === 0 ? <Text style={{ color: tema.textoSuave }}>{t('plan.sinContactos')}</Text> : null}
@@ -226,6 +290,8 @@ export default function Plan() {
       {vista.tipo === 'plan' ? <FormPlan onTerminar={volver} /> : null}
       {vista.tipo === 'contacto' ? <FormContacto id={vista.id} onTerminar={volver} /> : null}
       {vista.tipo === 'persona' ? <FormPersona id={vista.id} onTerminar={volver} /> : null}
+      {vista.tipo === 'compartir' ? <CompartirPlan onTerminar={volver} /> : null}
+      {vista.tipo === 'unirse' ? <UnirsePlan onTerminar={volver} /> : null}
     </Pantalla>
   );
 }
@@ -233,6 +299,7 @@ export default function Plan() {
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', gap: 12 },
   item: { gap: 8 },
+  marco: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, alignSelf: 'center' },
   seccion: { color: tema.texto, fontSize: 20, fontWeight: '700', marginTop: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: OBJETIVO_TACTIL_MIN, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
