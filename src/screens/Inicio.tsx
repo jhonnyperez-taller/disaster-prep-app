@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { BriefcaseMedical, ClipboardList, Play, Siren, UsersRound } from 'lucide-react-native';
 
 import { Aviso } from '../components/Aviso';
 import { Boton } from '../components/Boton';
@@ -8,29 +9,61 @@ import { Pantalla } from '../components/Pantalla';
 import { Tarjeta } from '../components/Tarjeta';
 import { t } from '../i18n';
 import type { RootStackParamList } from '../navigation/tipos';
+import { resumenPreparacion } from '../services/resumenPreparacion';
+import { useCheckinStore } from '../storage/checkinStore';
+import { useKitStore } from '../storage/kitStore';
+import { usePlanStore } from '../storage/planStore';
 
 export default function Inicio() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const plan = usePlanStore((s) => s.plan);
+  const items = useKitStore((s) => s.items);
+  const llegadas = useCheckinStore((s) => s.llegadas);
+  const resumen = resumenPreparacion(plan, items, llegadas, new Date());
   return (
     <Pantalla>
       <Encabezado titulo={t('inicio.titulo')} subtitulo={t('inicio.subtitulo')} />
-      <Aviso />
       <Boton
         grande
+        variante="peligro"
+        icono={Siren}
         titulo={t('inicio.modoEmergencia')}
         accessibilityLabel={t('inicio.modoEmergenciaAyuda')}
         onPress={() => navigation.navigate('ModoEmergencia', {})}
       />
       <Boton
+        variante="secundario"
+        icono={Play}
         titulo={t('inicio.simular')}
         accessibilityLabel={t('inicio.simularAyuda')}
         onPress={() => navigation.navigate('ModoEmergencia', { simulacro: true })}
       />
-      <Encabezado titulo={t('inicio.accesosRapidos')} />
-      <Tarjeta titulo={t('inicio.guias')} onPress={() => navigation.navigate('Guias')} />
-      <Tarjeta titulo={t('inicio.botiquin')} onPress={() => navigation.navigate('Botiquin')} />
-      <Tarjeta titulo={t('inicio.puntoEncuentro')} onPress={() => navigation.navigate('Plan')} />
-      <Tarjeta titulo={t('inicio.checkIn')} onPress={() => navigation.navigate('CheckIn')} />
+      <Encabezado titulo={t('inicio.preparacion')} />
+      <Tarjeta
+        icono={ClipboardList}
+        titulo={t('inicio.plan')}
+        descripcion={resumen.plan.texto}
+        estado={resumen.plan.estado}
+        accessibilityLabel={resumen.plan.accesibilidad}
+        onPress={() => navigation.navigate('Plan')}
+      />
+      <Tarjeta
+        icono={BriefcaseMedical}
+        titulo={t('inicio.botiquin')}
+        descripcion={resumen.botiquin.texto}
+        estado={resumen.botiquin.estado}
+        accessibilityLabel={resumen.botiquin.accesibilidad}
+        onPress={() => navigation.navigate('Botiquin')}
+      />
+      <Tarjeta
+        icono={UsersRound}
+        titulo={t('inicio.checkIn')}
+        descripcion={resumen.checkin.texto}
+        estado={resumen.checkin.estado}
+        accessibilityLabel={resumen.checkin.accesibilidad}
+        onPress={() => navigation.navigate('CheckIn')}
+      />
+      <Aviso />
     </Pantalla>
   );
 }
