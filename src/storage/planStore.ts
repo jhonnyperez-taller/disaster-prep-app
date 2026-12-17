@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { nuevoId } from './id';
 import type { Contacto, Persona, Plan } from './tipos';
+import { useYoStore } from './yoStore';
 
 type PlanState = {
   plan: Plan | null; // un solo plan activo
@@ -28,7 +29,10 @@ export const usePlanStore = create<PlanState>()(
       plan: null,
       guardarPlan: (plan) => set({ plan }),
       actualizarPlan: (cambios) => sobrePlan(set, (p) => ({ ...p, ...cambios })),
-      borrarPlan: () => set({ plan: null }),
+      borrarPlan: () => {
+        useYoStore.getState().elegir(null);
+        set({ plan: null });
+      },
       agregarContacto: (c) => {
         const id = nuevoId();
         sobrePlan(set, (p) => ({ ...p, contactos: [...p.contactos, { ...c, id }] }));
@@ -51,8 +55,10 @@ export const usePlanStore = create<PlanState>()(
           ...p,
           personas: p.personas.map((x) => (x.id === id ? { ...x, ...cambios } : x)),
         })),
-      eliminarPersona: (id) =>
-        sobrePlan(set, (p) => ({ ...p, personas: p.personas.filter((x) => x.id !== id) })),
+      eliminarPersona: (id) => {
+        if (useYoStore.getState().personaId === id) useYoStore.getState().elegir(null);
+        sobrePlan(set, (p) => ({ ...p, personas: p.personas.filter((x) => x.id !== id) }));
+      },
     }),
     { name: 'alertaverde:plan', storage: createJSONStorage(() => AsyncStorage) },
   ),

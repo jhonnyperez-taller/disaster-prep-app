@@ -10,7 +10,7 @@ export type TabsParamList = {
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabsParamList>;
-  // Pestañas: se navega con navigate('Plan') etc., también desde pantallas de la pila.
+  // Pestañas: desde pantallas de la pila se navega con navigate('Tabs', { screen: '<pestaña>' }).
   Inicio: undefined;
   Guias: undefined;
   Botiquin: undefined;

@@ -1,6 +1,6 @@
 import { planDemo } from '../src/data/demo';
 import { useCheckinStore } from '../src/storage/checkinStore';
-import { analizarQr, contenidoQr } from '../src/storage/qrCheckin';
+import { analizarQr, contenidoQr, filtrarLectura, VENTANA_REPETIDA_MS } from '../src/storage/qrCheckin';
 
 const plan = planDemo();
 
@@ -39,4 +39,27 @@ test('marcar dos veces no cambia nada; desmarcar y reiniciar', () => {
   expect(Object.keys(useCheckinStore.getState().llegadas)).toEqual(['b']);
   s.reiniciar();
   expect(useCheckinStore.getState().llegadas).toEqual({});
+});
+
+describe('filtrarLectura', () => {
+  test('la primera lectura se procesa', () => {
+    expect(filtrarLectura(null, 'a', 1000).procesar).toBe(true);
+  });
+
+  test('el mismo QR dentro de la ventana se ignora y renueva la marca', () => {
+    const a = filtrarLectura(null, 'a', 0);
+    const b = filtrarLectura(a.ultima, 'a', 2500);
+    expect(b.procesar).toBe(false);
+    expect(filtrarLectura(b.ultima, 'a', 5000).procesar).toBe(false); // sigue delante de la cámara
+  });
+
+  test('el mismo QR pasada la ventana vuelve a procesarse', () => {
+    const a = filtrarLectura(null, 'a', 0);
+    expect(filtrarLectura(a.ultima, 'a', VENTANA_REPETIDA_MS).procesar).toBe(true);
+  });
+
+  test('un QR distinto se procesa enseguida', () => {
+    const a = filtrarLectura(null, 'a', 0);
+    expect(filtrarLectura(a.ultima, 'b', 10).procesar).toBe(true);
+  });
 });

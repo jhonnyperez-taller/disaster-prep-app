@@ -1,4 +1,4 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform, type Permission } from 'react-native';
 import { BleManager, State } from 'react-native-ble-plx';
 
 import { detenerAnuncio, iniciarAnuncio, soportaAnuncio } from '../../modules/alerta-verde-advertiser';
@@ -16,32 +16,39 @@ import {
 const P = PermissionsAndroid.PERMISSIONS;
 
 // Android 12+: permisos BLUETOOTH_*; Android 8 a 11: ubicación.
-const permisosNecesarios = () =>
-  Platform.OS === 'android' && Platform.Version >= 31
-    ? [P.BLUETOOTH_SCAN, P.BLUETOOTH_CONNECT, P.BLUETOOTH_ADVERTISE]
-    : [P.ACCESS_FINE_LOCATION];
+const nuevo = Platform.OS === 'android' && Platform.Version >= 31;
+const permisosEscaneo = () => (nuevo ? [P.BLUETOOTH_SCAN, P.BLUETOOTH_CONNECT] : [P.ACCESS_FINE_LOCATION]);
 
-export async function tienePermisos(): Promise<boolean> {
-  const r = await Promise.all(permisosNecesarios().map((p) => PermissionsAndroid.check(p)));
-  return r.every(Boolean);
+// escanear es imprescindible; sin anunciar la detección sigue funcionando. Antes de Android 12 anunciar no pide permiso.
+export type Permisos = { escanear: boolean; anunciar: boolean };
+
+export async function tienePermisos(): Promise<Permisos> {
+  const [escanear, anunciar] = await Promise.all([
+    Promise.all(permisosEscaneo().map((p) => PermissionsAndroid.check(p))).then((r) => r.every(Boolean)),
+    nuevo ? PermissionsAndroid.check(P.BLUETOOTH_ADVERTISE) : true,
+  ]);
+  return { escanear, anunciar };
 }
 
-export async function pedirPermisos(): Promise<boolean> {
-  const r = await PermissionsAndroid.requestMultiple(permisosNecesarios());
-  return Object.values(r).every((v) => v === PermissionsAndroid.RESULTS.GRANTED);
+export async function pedirPermisos(): Promise<Permisos> {
+  const r = await PermissionsAndroid.requestMultiple(nuevo ? [...permisosEscaneo(), P.BLUETOOTH_ADVERTISE] : permisosEscaneo());
+  const ok = (p: Permission) => r[p] === PermissionsAndroid.RESULTS.GRANTED;
+  return { escanear: permisosEscaneo().every(ok), anunciar: !nuevo || ok(P.BLUETOOTH_ADVERTISE) };
 }
 
 export type Problema = 'bluetoothApagado' | 'sinAnuncio' | 'errorEscaneo';
 
 type Opciones = {
   grupo: string; // hash corto del código de grupo
+  persona: string; // referencia de la persona («soy yo») o SIN_PERSONA
+  anunciar: boolean; // false si falta el permiso de anunciar
   estado: Estado;
   onVistos: (vistos: Vistos) => void;
   onProblema: (problemas: Problema[]) => void;
 };
 
 // Anuncia y escanea hasta que se llame a detener(). Si no puede anunciar, sigue escaneando.
-export function iniciarDeteccion({ grupo, estado, onVistos, onProblema }: Opciones) {
+export function iniciarDeteccion({ grupo, persona, anunciar: puedeAnunciar, estado, onVistos, onProblema }: Opciones) {
   const id = nuevoIdEfimero(); // nuevo en cada sesión
   const manager = new BleManager();
   let vistos: Vistos = {};
@@ -58,9 +65,9 @@ export function iniciarDeteccion({ grupo, estado, onVistos, onProblema }: Opcion
     ]);
 
   const anunciar = () => {
-    sinAnuncio = !soportaAnuncio();
+    sinAnuncio = !puedeAnunciar || !soportaAnuncio();
     if (sinAnuncio) return avisar();
-    iniciarAnuncio(SERVICIO_UUID, COMPANY_ID, codificarAnuncio({ grupo, id, estado: actual })).then(
+    iniciarAnuncio(SERVICIO_UUID, COMPANY_ID, codificarAnuncio({ grupo, persona, id, estado: actual })).then(
       () => {
         sinAnuncio = false;
         avisar();

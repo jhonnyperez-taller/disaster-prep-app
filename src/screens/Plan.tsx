@@ -1,4 +1,5 @@
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, BackHandler, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -12,10 +13,13 @@ import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { ROLES_PREDEFINIDOS } from '../data/roles';
 import { t } from '../i18n';
+import type { RootStackParamList } from '../navigation/tipos';
+import { NUMERO_EMERGENCIAS_DEFECTO } from '../services/emergencia';
 import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
 import { analizarQrPlan, contenidoQrPlan, importarPlan, MAX_QR } from '../storage/qrPlan';
+import { useYoStore } from '../storage/yoStore';
 
 type Vista =
   | { tipo: 'ver' }
@@ -41,7 +45,7 @@ function FormPlan({ onTerminar }: { onTerminar: () => void }) {
   const [nombreLugar, setNombreLugar] = useState(plan?.nombreLugar ?? '');
   const [puntoEncuentro, setPuntoEncuentro] = useState(plan?.puntoEncuentro ?? '');
   const [rutaEvacuacion, setRuta] = useState(plan?.rutaEvacuacion ?? '');
-  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? '');
+  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? NUMERO_EMERGENCIAS_DEFECTO);
   const [intento, setIntento] = useState(false);
 
   const errorLugar = !nombreLugar.trim() ? t('plan.errorNombreLugar') : undefined;
@@ -208,7 +212,9 @@ function Acciones({ nombre, onEditar, onBorrar }: { nombre: string; onEditar: ()
 }
 
 function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const plan = usePlanStore((s) => s.plan);
+  const yo = useYoStore((s) => s.personaId);
   if (!plan) {
     return (
       <>
@@ -248,6 +254,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       <Boton titulo={t('plan.editar')} onPress={() => ir({ tipo: 'plan' })} />
       <Boton titulo={t('plan.compartir')} onPress={compartir} />
       <Boton titulo={t('plan.unirse')} onPress={() => ir({ tipo: 'unirse' })} />
+      <Boton
+        variante="secundario"
+        titulo={t('plan.cercaDeMi')}
+        accessibilityLabel={t('plan.cercaDeMiAyuda')}
+        onPress={() => navigation.navigate('CercaDeMi')}
+      />
 
       <Text accessibilityRole="header" style={styles.seccion}>{t('plan.contactos')}</Text>
       {plan.contactos.length === 0 ? <Text style={{ color: tema.textoSuave }}>{t('plan.sinContactos')}</Text> : null}
@@ -269,6 +281,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       {plan.personas.map((p) => (
         <View key={p.id} style={styles.item}>
           <Tarjeta titulo={p.nombre} descripcion={p.rol} />
+          <Boton
+            variante={yo === p.id ? 'principal' : 'secundario'}
+            titulo={t(yo === p.id ? 'plan.esYo' : 'plan.soyYo')}
+            accessibilityLabel={`${t('plan.soyYo')}: ${p.nombre}`}
+            onPress={() => useYoStore.getState().elegir(yo === p.id ? null : p.id)}
+          />
           <Acciones nombre={p.nombre} onEditar={() => ir({ tipo: 'persona', id: p.id })} onBorrar={() => borrarPersona(p.id, p.nombre)} />
         </View>
       ))}
