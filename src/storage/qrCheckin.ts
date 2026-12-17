@@ -27,3 +27,18 @@ export function analizarQr(contenido: string, plan: Plan): ResultadoQr {
   const persona = plan.personas.find((p) => p.id === params.persona);
   return persona ? { ok: true, persona } : { ok: false, motivo: 'personaBorrada' };
 }
+
+export const VENTANA_REPETIDA_MS = 3000;
+
+export type UltimaLectura = { contenido: string; en: number } | null;
+
+// La cámara repite el aviso mientras el QR sigue delante: cada repetición renueva la marca,
+// así solo se vuelve a aceptar el mismo QR tras apartarlo VENTANA_REPETIDA_MS.
+export function filtrarLectura(
+  ultima: UltimaLectura,
+  contenido: string,
+  ahora = Date.now(),
+): { procesar: boolean; ultima: NonNullable<UltimaLectura> } {
+  const repetida = !!ultima && ultima.contenido === contenido && ahora - ultima.en < VENTANA_REPETIDA_MS;
+  return { procesar: !repetida, ultima: { contenido, en: ahora } };
+}

@@ -1,4 +1,5 @@
 import { useRoute, type RouteProp } from '@react-navigation/native';
+import { useKeepAwake } from 'expo-keep-awake';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
@@ -14,6 +15,7 @@ export default function MiQr() {
   const plan = usePlanStore((s) => s.plan);
   const persona = plan?.personas.find((p) => p.id === personaId);
   const { width } = useWindowDimensions();
+  useKeepAwake();
   if (!plan || !persona) return <Pantalla><Text style={{ color: tema.texto }}>{t('checkIn.errorPersonaBorrada')}</Text></Pantalla>;
   return (
     <Pantalla>
