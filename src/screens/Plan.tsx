@@ -11,6 +11,7 @@ import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { ROLES_PREDEFINIDOS } from '../data/roles';
 import { t } from '../i18n';
+import { NUMERO_EMERGENCIAS_DEFECTO } from '../services/emergencia';
 import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
@@ -40,7 +41,7 @@ function FormPlan({ onTerminar }: { onTerminar: () => void }) {
   const [nombreLugar, setNombreLugar] = useState(plan?.nombreLugar ?? '');
   const [puntoEncuentro, setPuntoEncuentro] = useState(plan?.puntoEncuentro ?? '');
   const [rutaEvacuacion, setRuta] = useState(plan?.rutaEvacuacion ?? '');
-  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? '');
+  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? NUMERO_EMERGENCIAS_DEFECTO);
   const [intento, setIntento] = useState(false);
 
   const errorLugar = !nombreLugar.trim() ? t('plan.errorNombreLugar') : undefined;

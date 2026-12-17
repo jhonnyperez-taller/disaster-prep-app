@@ -39,6 +39,9 @@ export const es = {
     porVencer: '{n} por vencer',
     sinPersonas: 'Sin personas en el plan',
     conCheckin: '{n} de {m} con check-in',
+    sesionReal: 'Hay una emergencia en curso',
+    sesionSimulacro: 'Hay un simulacro en curso',
+    volverSesion: 'Volver',
   },
   guias: {
     titulo: 'Guías',
@@ -176,7 +179,11 @@ export const es = {
     salirTitulo: '¿Salir del modo emergencia?',
     salirAviso: 'Se terminará la sesión y el contador.',
     cancelar: 'Cancelar',
-    sinNumero: 'El plan no tiene número de emergencias.',
+    sinApp: 'No se pudo abrir {app}. Usa otro medio para avisar.',
+    appMarcador: 'el marcador del teléfono',
+    appMensajes: 'la app de mensajes',
+    checkIn: 'Check-in',
+    cercaDeMi: 'Cerca de mí',
   },
   checkIn: {
     titulo: 'Check-in',
