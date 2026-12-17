@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BriefcaseMedical, ClipboardList, Play, Siren, UsersRound } from 'lucide-react-native';
 
 import { Aviso } from '../components/Aviso';
+import { AvisoEjemplo } from '../components/AvisoEjemplo';
 import { Boton } from '../components/Boton';
 import { Encabezado } from '../components/Encabezado';
 import { Pantalla } from '../components/Pantalla';
@@ -38,6 +39,7 @@ export default function Inicio() {
         accessibilityLabel={t('inicio.simularAyuda')}
         onPress={() => navigation.navigate('ModoEmergencia', { simulacro: true })}
       />
+      <AvisoEjemplo />
       <Encabezado titulo={t('inicio.preparacion')} />
       <Tarjeta
         icono={ClipboardList}
@@ -63,6 +65,12 @@ export default function Inicio() {
         accessibilityLabel={resumen.checkin.accesibilidad}
         onPress={() => navigation.navigate('CheckIn')}
       />
+      {plan ? null : (
+        <>
+          <Boton titulo={t('plan.crear')} onPress={() => navigation.navigate('Plan', { accion: 'crear' })} />
+          <Boton variante="secundario" titulo={t('plan.unirse')} onPress={() => navigation.navigate('Plan', { accion: 'unirse' })} />
+        </>
+      )}
       <Aviso />
     </Pantalla>
   );

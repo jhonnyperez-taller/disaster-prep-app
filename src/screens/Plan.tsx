@@ -1,7 +1,9 @@
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useRef, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { AvisoEjemplo } from '../components/AvisoEjemplo';
 import { Boton } from '../components/Boton';
 import { Campo } from '../components/Campo';
 import { Encabezado } from '../components/Encabezado';
@@ -11,6 +13,7 @@ import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { ROLES_PREDEFINIDOS } from '../data/roles';
 import { t } from '../i18n';
+import type { TabsParamList } from '../navigation/tipos';
 import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
@@ -280,11 +283,20 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
 }
 
 export default function Plan() {
-  const [vista, setVista] = useState<Vista>({ tipo: 'ver' });
+  const params = useRoute<RouteProp<TabsParamList, 'Plan'>>().params;
+  const vistaDe = (p: typeof params): Vista => (p?.accion ? { tipo: p.accion === 'crear' ? 'plan' : 'unirse' } : { tipo: 'ver' });
+  const [vista, setVista] = useState<Vista>(() => vistaDe(params));
+  const [paramsVistos, setParamsVistos] = useState(params);
   const volver = () => setVista({ tipo: 'ver' });
+  // Inicio abre directamente el formulario o el escáner (llega con params nuevos cada vez).
+  if (params !== paramsVistos) {
+    setParamsVistos(params);
+    if (params?.accion) setVista(vistaDe(params));
+  }
   return (
     <Pantalla>
       <Encabezado titulo={t('plan.titulo')} />
+      {vista.tipo === 'ver' ? <AvisoEjemplo /> : null}
       {vista.tipo === 'ver' ? <VistaPlan ir={setVista} /> : null}
       {vista.tipo === 'plan' ? <FormPlan onTerminar={volver} /> : null}
       {vista.tipo === 'contacto' ? <FormContacto id={vista.id} onTerminar={volver} /> : null}

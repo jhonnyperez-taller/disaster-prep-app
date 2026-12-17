@@ -180,7 +180,8 @@ export const es = {
   },
   checkIn: {
     titulo: 'Check-in',
-    sinPlan: 'Crea un plan con personas para usar el check-in.',
+    sinPlan: 'Para usar el check-in necesitas un plan con personas. Crea uno o únete al de tu grupo.',
+    irAPlan: 'Ir a Plan',
     contador: '{n} de {m} a salvo',
     faltan: 'Faltan',
     aSalvo: 'A salvo',
@@ -246,6 +247,14 @@ export const es = {
     lider: 'Líder de evacuación',
     botiquin: 'Botiquín',
     comunicacion: 'Comunicación',
+  },
+  ejemplo: {
+    titulo: 'Datos de ejemplo',
+    aviso: 'Este teléfono tiene un plan y un botiquín de ejemplo, con teléfonos que no son reales. Bórralos antes de una emergencia.',
+    borrar: 'Borrar ejemplo',
+    confirmarTitulo: '¿Borrar los datos de ejemplo?',
+    confirmarAviso: 'Se quitan el plan de ejemplo y los ítems de ejemplo del botiquín. Lo que agregaste tú se queda.',
+    cancelar: 'Cancelar',
   },
   demo: {
     plan: {

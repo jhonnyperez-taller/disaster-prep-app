@@ -5,9 +5,12 @@ import { ROLES_PREDEFINIDOS } from './roles';
 const DIA_MS = 24 * 60 * 60 * 1000;
 const enDias = (ahora: Date, dias: number) => new Date(ahora.getTime() + dias * DIA_MS).toISOString();
 
+export const ID_PLAN_DEMO = 'demo-plan';
+export const esItemDemo = (i: { id: string }) => i.id.startsWith('demo-kit-');
+
 export function planDemo(): Plan {
   return {
-    id: 'demo-plan',
+    id: ID_PLAN_DEMO,
     nombreLugar: t('demo.plan.nombreLugar'),
     puntoEncuentro: t('demo.plan.puntoEncuentro'),
     rutaEvacuacion: t('demo.plan.rutaEvacuacion'),

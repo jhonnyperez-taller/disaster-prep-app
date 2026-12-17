@@ -1,56 +1,47 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { cargarDatosDemo } from '../src/storage/cargarDemo';
+import { botiquinDemo, planDemo } from '../src/data/demo';
+import { borrarEjemplo, hayEjemplo, hidratarDatos } from '../src/storage/cargarDemo';
+import { useCheckinStore } from '../src/storage/checkinStore';
 import { useKitStore } from '../src/storage/kitStore';
 import { usePlanStore } from '../src/storage/planStore';
 
-const DIA_MS = 24 * 60 * 60 * 1000;
-const ahora = new Date('2026-01-10T12:00:00.000Z');
-
-// Simula cerrar la app: se pierde el estado en memoria, no el de AsyncStorage.
-const cerrarApp = async () => {
-  const claves = await AsyncStorage.getAllKeys();
-  const guardado = await AsyncStorage.multiGet(claves);
-  useKitStore.setState({ items: [] });
-  usePlanStore.setState({ plan: null });
-  await AsyncStorage.clear(); // setState también persiste: se restaura lo que había en disco
-  await AsyncStorage.multiSet(guardado.map(([k, v]) => [k, v ?? '']));
-};
+jest.mock('expo-notifications', () => ({ cancelScheduledNotificationAsync: jest.fn() }));
 
 beforeEach(async () => {
   await AsyncStorage.clear();
   useKitStore.setState({ items: [] });
   usePlanStore.setState({ plan: null });
+  useCheckinStore.setState({ llegadas: {} });
   await AsyncStorage.clear();
 });
 
-test('el primer arranque carga plan y botiquín demo', async () => {
-  await cargarDatosDemo(ahora);
-  const plan = usePlanStore.getState().plan;
-  expect(plan?.contactos).toHaveLength(2);
-  expect(plan?.personas).toHaveLength(4);
-  const items = useKitStore.getState().items;
-  expect(items).toHaveLength(8);
-  const dias = items
-    .filter((i) => i.fechaVencimiento)
-    .map((i) => Math.round((Date.parse(i.fechaVencimiento!) - ahora.getTime()) / DIA_MS));
-  expect(dias).toEqual(expect.arrayContaining([10, -30]));
-});
-
-test('al reabrir los datos siguen y no se duplican', async () => {
-  await cargarDatosDemo(ahora);
-  await cerrarApp();
-  await cargarDatosDemo(ahora);
-  expect(useKitStore.getState().items).toHaveLength(8);
-  expect(usePlanStore.getState().plan?.id).toBe('demo-plan');
-});
-
-test('si el usuario borra los datos, no se vuelven a cargar', async () => {
-  await cargarDatosDemo(ahora);
-  useKitStore.getState().items.forEach((i) => useKitStore.getState().eliminarItem(i.id));
-  usePlanStore.getState().borrarPlan();
-  await cerrarApp();
-  await cargarDatosDemo(ahora);
-  expect(useKitStore.getState().items).toHaveLength(0);
+test('una instalación nueva queda sin plan, botiquín ni check-in', async () => {
+  await hidratarDatos();
   expect(usePlanStore.getState().plan).toBeNull();
+  expect(useKitStore.getState().items).toEqual([]);
+  expect(useCheckinStore.getState().llegadas).toEqual({});
+  expect(hayEjemplo(null, [])).toBe(false);
+});
+
+test('borrar el ejemplo quita el plan, sus llegadas y los ítems demo, y conserva los propios', async () => {
+  usePlanStore.getState().guardarPlan(planDemo());
+  useKitStore.setState({ items: botiquinDemo(new Date()) });
+  const propio = useKitStore.getState().agregarItem({ nombre: 'Mantas', cantidad: 2 });
+  useCheckinStore.getState().marcar('demo-persona-1');
+  expect(hayEjemplo(usePlanStore.getState().plan, useKitStore.getState().items)).toBe(true);
+
+  await borrarEjemplo();
+
+  expect(usePlanStore.getState().plan).toBeNull();
+  expect(useCheckinStore.getState().llegadas).toEqual({});
+  expect(useKitStore.getState().items.map((i) => i.id)).toEqual([propio]);
+});
+
+test('borrar el ejemplo no toca un plan propio', async () => {
+  usePlanStore.getState().guardarPlan({ ...planDemo(), id: 'mi-plan' });
+  useCheckinStore.getState().marcar('demo-persona-1');
+  await borrarEjemplo();
+  expect(usePlanStore.getState().plan?.id).toBe('mi-plan');
+  expect(Object.keys(useCheckinStore.getState().llegadas)).toEqual(['demo-persona-1']);
 });

@@ -30,6 +30,7 @@ export default function CheckIn() {
     return (
       <Pantalla>
         <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.cuerpo }}>{t('checkIn.sinPlan')}</Text>
+        <Boton titulo={t('checkIn.irAPlan')} onPress={() => navigation.navigate('Tabs', { screen: 'Plan' })} />
       </Pantalla>
     );
   }
