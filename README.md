@@ -91,15 +91,16 @@ Guarda el keystore y sus contraseñas en un lugar seguro: si lo pierdes, no podr
 
 ## Bluetooth: «Cerca de mí» (Fase 2)
 
-Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los de otros: la pantalla muestra «N personas de tu grupo cerca», con su estado (estoy bien / necesito ayuda) y una distancia **aproximada** en categorías. Funciona sin internet.
+Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los de otros: se abre desde Inicio o desde Plan. La pantalla muestra «N personas de tu grupo cerca», cada una por su nombre, con su estado (estoy bien / necesito ayuda) y una distancia **aproximada** en categorías. Funciona sin internet.
 
 ### Cómo funciona
 
 - **Grupo**: cada plan tiene un código de 8 caracteres (se crea con el plan; los planes antiguos lo reciben al compartirlos o al entrar por primera vez en «Cerca de mí»). El código viaja en el QR del plan: quien se une al plan queda en el mismo grupo.
-- **Por el aire** viaja solo: UUID de servicio de Alerta Verde (`6f1a7c10-5b0e-4c52-9d1e-a1e47a0b3f01`) y 8 bytes de datos de fabricante: hash de 24 bits del código de grupo, id aleatorio de 32 bits (nuevo en cada sesión) y estado. Ningún nombre ni dato personal.
+- **«Soy yo»**: cada teléfono guarda, solo en él (no viaja en el QR del plan), qué persona del plan es. Se elige la primera vez que se abre «Cerca de mí» («Todavía no» lo deja para después) y se cambia en Plan, en la lista de personas. Se conserva al reimportar el mismo plan si la persona sigue en él; se borra al importar otro plan, al borrar a la persona o al borrar el plan.
+- **Por el aire** viaja solo: UUID de servicio de Alerta Verde (`6f1a7c10-5b0e-4c52-9d1e-a1e47a0b3f01`) y 8 bytes de datos de fabricante: hash de 24 bits del código de grupo (3 bytes), referencia de la persona (2 bytes), id aleatorio de 16 bits (2 bytes, nuevo en cada sesión) y estado (1 byte). Con el UUID son 30 de los 31 bytes del anuncio. La referencia es un hash de 16 bits del id de la persona en el plan (`0000` = sin «soy yo»); no depende del orden de la lista y solo se entiende con el plan: cada teléfono la busca entre sus personas y muestra el nombre, o «Alguien de tu grupo» si no la encuentra o es ambigua. Ningún nombre ni teléfono. **Cambió el formato**: los teléfonos con la versión anterior y los nuevos no se ven entre sí.
 - **Escaneo** con `react-native-ble-plx`, filtrado por ese servicio. Se cuentan los dispositivos del mismo grupo vistos en los últimos 30 s; el RSSI se suaviza (media exponencial, α = 0,3).
 - **Anuncio** con un Expo Module local (`modules/alerta-verde-advertiser`, `BluetoothLeAdvertiser` de Android), no con `react-native-ble-advertiser`: ese paquete no se actualiza desde 2022 y la app usa la nueva arquitectura de React Native.
-- **Permisos**: una pantalla explica por qué antes de pedirlos. Android 12+: `BLUETOOTH_SCAN` (con `neverForLocation`), `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`. Android 8 a 11: ubicación (`maxSdkVersion` 30); la app no la usa para localizar. Se declaran con config plugins, sin editar `android/`.
+- **Permisos**: una pantalla explica por qué antes de pedirlos. Android 12+: `BLUETOOTH_SCAN` (con `neverForLocation`) y `BLUETOOTH_CONNECT` son necesarios para escanear; `BLUETOOTH_ADVERTISE` solo para anunciarse: si se niega, se escanea igual y aparece «Este teléfono puede ver a otros pero no anunciarse». Si se niegan los de escaneo, el botón abre Ajustes (al volver se revisan de nuevo). Android 8 a 11: ubicación (`maxSdkVersion` 30); la app no la usa para localizar. Se declaran con config plugins, sin editar `android/`.
 - **Ahorro de batería**: la detección se detiene al salir de la pantalla o al pasar la app a segundo plano; hay que pulsar «Iniciar detección» de nuevo.
 - **Degradación**: Bluetooth apagado, permiso negado o teléfono sin anuncio muestran un mensaje claro («Este teléfono puede ver a otros pero no anunciarse»); si puede, sigue escaneando. El resto de la app no se ve afectado.
 
@@ -116,14 +117,19 @@ Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los d
 ### Cómo probarla (dos teléfonos con el APK)
 
 - [ ] En ambos: instala el APK.
-- [ ] Teléfono A: Plan → «Compartir plan». Teléfono B: Plan → «Unirse a un plan», escanea y confirma. Abre «Cerca de mí» en ambos y comprueba que muestran el mismo código.
+- [ ] Teléfono A: Plan → «Compartir plan». Teléfono B: Plan → «Unirse a un plan», escanea y confirma. Abre «Cerca de mí» en ambos (desde Inicio y desde Plan) y comprueba que muestran el mismo código.
+- [ ] En cada uno elige una persona distinta en «¿Quién eres en este plan?». Antes de iniciar, la pantalla dice «Detección detenida», no «0 personas».
 - [ ] Ambos: lee la explicación, concede los permisos (en Android 12+ los tres de Bluetooth) y pulsa «Iniciar detección».
-- [ ] En menos de 30 s cada uno lista al otro como «1 persona de tu grupo cerca», con el estado elegido por el otro.
+- [ ] En menos de 30 s cada uno lista al otro por su nombre («Ana · Está bien · Muy cerca»).
+- [ ] En Plan, cambia «Soy yo» en uno; detén e inicia la detección en ambos y comprueba que el otro ve el nombre nuevo.
+- [ ] Un teléfono con «Todavía no» (sin «soy yo») aparece en el otro como «Alguien de tu grupo».
+- [ ] Sin plan, «Cerca de mí» explica qué falta y «Ir a Plan» lleva a Plan.
 - [ ] Cambia el estado en uno («Necesito ayuda») y comprueba que el otro lo ve cambiar.
 - [ ] Aleja los teléfonos y observa que la categoría pasa de «Muy cerca» a «Cerca»/«Lejos».
 - [ ] Un tercer teléfono (o uno de los dos) con **otro** código de grupo no debe aparecer en la lista.
 - [ ] Apaga el Bluetooth: aparece el aviso y la app sigue funcionando; al encenderlo, la detección se reanuda.
-- [ ] Niega un permiso (o revócalo en ajustes): aparece el mensaje de permiso negado y el botón de ajustes.
+- [ ] Niega los permisos de escaneo (o revócalos en ajustes): aparece el mensaje de permiso negado y el botón «Abrir ajustes» (ya no «Entendido, continuar»).
+- [ ] Si el sistema permite negar solo el permiso de anunciar (Android 12+): la detección escanea igual y aparece el aviso de que no puede anunciarse.
 - [ ] Si algún teléfono no puede anunciarse: aparece «Este teléfono puede ver a otros pero no anunciarse» y sigue escaneando.
 - [ ] Sal de la pantalla o manda la app a segundo plano: la detección se detiene.
 

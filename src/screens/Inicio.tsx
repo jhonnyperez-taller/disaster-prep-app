@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { BriefcaseMedical, ClipboardList, Play, Siren, UsersRound } from 'lucide-react-native';
+import { BriefcaseMedical, ClipboardList, Play, Radar, Siren, UsersRound } from 'lucide-react-native';
 
 import { Aviso } from '../components/Aviso';
 import { Boton } from '../components/Boton';
@@ -62,6 +62,12 @@ export default function Inicio() {
         estado={resumen.checkin.estado}
         accessibilityLabel={resumen.checkin.accesibilidad}
         onPress={() => navigation.navigate('CheckIn')}
+      />
+      <Tarjeta
+        icono={Radar}
+        titulo={t('inicio.cercaDeMi')}
+        descripcion={t('inicio.cercaDeMiDescripcion')}
+        onPress={() => navigation.navigate('CercaDeMi')}
       />
       <Aviso />
     </Pantalla>

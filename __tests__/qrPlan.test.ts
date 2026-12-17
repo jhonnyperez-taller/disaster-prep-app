@@ -1,6 +1,7 @@
 import { planDemo } from '../src/data/demo';
 import { useCheckinStore } from '../src/storage/checkinStore';
 import { usePlanStore } from '../src/storage/planStore';
+import { useYoStore } from '../src/storage/yoStore';
 import { analizarQrPlan, contenidoQrPlan, importarPlan, MAX_QR } from '../src/storage/qrPlan';
 import type { Plan } from '../src/storage/tipos';
 
@@ -54,4 +55,37 @@ test('importar un plan distinto deja el check-in en cero', () => {
   importarPlan({ ...plan, id: 'otro' });
   expect(usePlanStore.getState().plan!.id).toBe('otro');
   expect(useCheckinStore.getState().llegadas).toEqual({});
+});
+
+describe('«soy yo» al importar', () => {
+  beforeEach(() => useYoStore.setState({ personaId: 'demo-persona-2' }));
+
+  test('el mismo plan lo conserva si la persona sigue en él', () => {
+    usePlanStore.setState({ plan });
+    importarPlan({ ...plan, nombreLugar: 'Otro lugar' });
+    expect(useYoStore.getState().personaId).toBe('demo-persona-2');
+  });
+
+  test('se borra si la persona ya no está en el plan', () => {
+    usePlanStore.setState({ plan });
+    importarPlan({ ...plan, personas: plan.personas.filter((p) => p.id !== 'demo-persona-2') });
+    expect(useYoStore.getState().personaId).toBeNull();
+  });
+
+  test('se borra al importar otro plan, aunque tenga la misma persona', () => {
+    usePlanStore.setState({ plan });
+    importarPlan({ ...plan, id: 'otro' });
+    expect(useYoStore.getState().personaId).toBeNull();
+  });
+
+  test('se borra al eliminar a esa persona o al borrar el plan', () => {
+    usePlanStore.setState({ plan });
+    usePlanStore.getState().eliminarPersona('demo-persona-1');
+    expect(useYoStore.getState().personaId).toBe('demo-persona-2');
+    usePlanStore.getState().eliminarPersona('demo-persona-2');
+    expect(useYoStore.getState().personaId).toBeNull();
+    useYoStore.setState({ personaId: 'demo-persona-3' });
+    usePlanStore.getState().borrarPlan();
+    expect(useYoStore.getState().personaId).toBeNull();
+  });
 });
