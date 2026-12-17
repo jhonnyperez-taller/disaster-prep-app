@@ -1,6 +1,7 @@
-import { useRoute, type RouteProp } from '@react-navigation/native';
-import { useRef, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, BackHandler, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { AvisoEjemplo } from '../components/AvisoEjemplo';
@@ -13,11 +14,13 @@ import { OBJETIVO_TACTIL_MIN, temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { ROLES_PREDEFINIDOS } from '../data/roles';
 import { t } from '../i18n';
-import type { TabsParamList } from '../navigation/tipos';
+import type { RootStackParamList, TabsParamList } from '../navigation/tipos';
+import { NUMERO_EMERGENCIAS_DEFECTO } from '../services/emergencia';
 import { nuevoCodigoGrupo } from '../storage/grupo';
 import { nuevoId } from '../storage/id';
 import { usePlanStore } from '../storage/planStore';
 import { analizarQrPlan, contenidoQrPlan, importarPlan, MAX_QR } from '../storage/qrPlan';
+import { useYoStore } from '../storage/yoStore';
 
 type Vista =
   | { tipo: 'ver' }
@@ -43,7 +46,7 @@ function FormPlan({ onTerminar }: { onTerminar: () => void }) {
   const [nombreLugar, setNombreLugar] = useState(plan?.nombreLugar ?? '');
   const [puntoEncuentro, setPuntoEncuentro] = useState(plan?.puntoEncuentro ?? '');
   const [rutaEvacuacion, setRuta] = useState(plan?.rutaEvacuacion ?? '');
-  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? '');
+  const [numeroEmergencias, setNumero] = useState(plan?.numeroEmergencias ?? NUMERO_EMERGENCIAS_DEFECTO);
   const [intento, setIntento] = useState(false);
 
   const errorLugar = !nombreLugar.trim() ? t('plan.errorNombreLugar') : undefined;
@@ -204,13 +207,15 @@ function Acciones({ nombre, onEditar, onBorrar }: { nombre: string; onEditar: ()
   return (
     <View style={styles.fila}>
       <Boton titulo={t('plan.editarItem')} accessibilityLabel={`${t('plan.editarItem')} ${nombre}`} onPress={onEditar} variante="secundario" />
-      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} variante="secundario" />
+      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} variante="peligro" />
     </View>
   );
 }
 
 function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const plan = usePlanStore((s) => s.plan);
+  const yo = useYoStore((s) => s.personaId);
   if (!plan) {
     return (
       <>
@@ -229,6 +234,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       { text: t('plan.borrar'), style: 'destructive', onPress: () => store.eliminarPersona(id) },
     ]);
 
+  const borrarContacto = (id: string, nombre: string) =>
+    Alert.alert(t('plan.borrarContactoTitulo'), `${nombre}. ${t('plan.borrarContactoAviso')}`, [
+      { text: t('plan.cancelar'), style: 'cancel' },
+      { text: t('plan.borrar'), style: 'destructive', onPress: () => store.eliminarContacto(id) },
+    ]);
+
   const compartir = () => {
     // Los planes antiguos y el demo no tienen código de grupo; el QR lo necesita.
     if (!plan.codigoGrupo) store.actualizarPlan({ codigoGrupo: nuevoCodigoGrupo() });
@@ -244,18 +255,24 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       <Boton titulo={t('plan.editar')} onPress={() => ir({ tipo: 'plan' })} />
       <Boton titulo={t('plan.compartir')} onPress={compartir} />
       <Boton titulo={t('plan.unirse')} onPress={() => ir({ tipo: 'unirse' })} />
+      <Boton
+        variante="secundario"
+        titulo={t('plan.cercaDeMi')}
+        accessibilityLabel={t('plan.cercaDeMiAyuda')}
+        onPress={() => navigation.navigate('CercaDeMi')}
+      />
 
       <Text accessibilityRole="header" style={styles.seccion}>{t('plan.contactos')}</Text>
       {plan.contactos.length === 0 ? <Text style={{ color: tema.textoSuave }}>{t('plan.sinContactos')}</Text> : null}
       {plan.contactos.map((c) => (
         <View key={c.id} style={styles.item}>
-          <Tarjeta
-            titulo={c.nombre}
-            descripcion={[c.relacion, c.telefono].filter(Boolean).join(' · ')}
-            accessibilityLabel={`${t('plan.llamar')} ${c.nombre}`}
+          <Tarjeta titulo={c.nombre} descripcion={[c.relacion, c.telefono].filter(Boolean).join(' · ')} />
+          <Boton
+            titulo={t('plan.llamar')}
+            accessibilityLabel={`${t('plan.llamarA')} ${c.nombre}`}
             onPress={() => Linking.openURL(`tel:${c.telefono.replace(/\s/g, '')}`)}
           />
-          <Acciones nombre={c.nombre} onEditar={() => ir({ tipo: 'contacto', id: c.id })} onBorrar={() => store.eliminarContacto(c.id)} />
+          <Acciones nombre={c.nombre} onEditar={() => ir({ tipo: 'contacto', id: c.id })} onBorrar={() => borrarContacto(c.id, c.nombre)} />
         </View>
       ))}
       <Boton titulo={t('plan.agregarContacto')} onPress={() => ir({ tipo: 'contacto' })} />
@@ -265,6 +282,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       {plan.personas.map((p) => (
         <View key={p.id} style={styles.item}>
           <Tarjeta titulo={p.nombre} descripcion={p.rol} />
+          <Boton
+            variante={yo === p.id ? 'principal' : 'secundario'}
+            titulo={t(yo === p.id ? 'plan.esYo' : 'plan.soyYo')}
+            accessibilityLabel={`${t('plan.soyYo')}: ${p.nombre}`}
+            onPress={() => useYoStore.getState().elegir(yo === p.id ? null : p.id)}
+          />
           <Acciones nombre={p.nombre} onEditar={() => ir({ tipo: 'persona', id: p.id })} onBorrar={() => borrarPersona(p.id, p.nombre)} />
         </View>
       ))}
@@ -287,12 +310,26 @@ export default function Plan() {
   const vistaDe = (p: typeof params): Vista => (p?.accion ? { tipo: p.accion === 'crear' ? 'plan' : 'unirse' } : { tipo: 'ver' });
   const [vista, setVista] = useState<Vista>(() => vistaDe(params));
   const [paramsVistos, setParamsVistos] = useState(params);
-  const volver = () => setVista({ tipo: 'ver' });
+  const volver = useCallback(() => setVista({ tipo: 'ver' }), []);
   // Inicio abre directamente el formulario o el escáner (llega con params nuevos cada vez).
   if (params !== paramsVistos) {
     setParamsVistos(params);
     if (params?.accion) setVista(vistaDe(params));
   }
+  const enVistaPrincipal = vista.tipo === 'ver';
+  // Atrás de Android: de un formulario o del escáner a la vista principal.
+  useFocusEffect(
+    useCallback(() => {
+      if (enVistaPrincipal) return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        volver();
+        return true;
+      });
+      return () => sub.remove();
+    }, [enVistaPrincipal, volver]),
+  );
+  // Al salir de la pestaña se vuelve a la vista principal (y se apaga la cámara).
+  useFocusEffect(useCallback(() => volver, [volver]));
   return (
     <Pantalla>
       <Encabezado titulo={t('plan.titulo')} />

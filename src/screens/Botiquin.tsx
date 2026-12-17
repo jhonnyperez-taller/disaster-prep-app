@@ -1,8 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { CircleCheck, CircleSlash, OctagonAlert, TriangleAlert } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, BackHandler, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Boton } from '../components/Boton';
 import { Encabezado } from '../components/Encabezado';
@@ -51,6 +52,20 @@ export default function Botiquin() {
         if (p) sincronizarTodos(useKitStore.getState().items);
       });
   }, []);
+
+  const hayFormulario = editando !== null;
+  // Atrás de Android: del formulario a la lista; al salir de la pestaña también se cierra.
+  useFocusEffect(
+    useCallback(() => {
+      if (!hayFormulario) return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        setEditando(null);
+        return true;
+      });
+      return () => sub.remove();
+    }, [hayFormulario]),
+  );
+  useFocusEffect(useCallback(() => () => setEditando(null), []));
 
   const ahora = new Date();
   const ordenados = [...items].sort(
@@ -166,9 +181,19 @@ function Formulario({
     onCerrar();
   };
 
-  const borrar = async () => {
-    if (item) await borrarItem(item.id);
-    onCerrar();
+  const borrar = () => {
+    if (!item) return;
+    Alert.alert(t('botiquin.form.borrarTitulo'), `${item.nombre}. ${t('botiquin.form.borrarAviso')}`, [
+      { text: t('botiquin.form.cancelar'), style: 'cancel' },
+      {
+        text: t('botiquin.form.borrar'),
+        style: 'destructive',
+        onPress: async () => {
+          await borrarItem(item.id);
+          onCerrar();
+        },
+      },
+    ]);
   };
 
   return (
@@ -207,7 +232,7 @@ function Formulario({
       {error ? <Text style={[styles.texto, { color: COLOR.vencido }]}>{error}</Text> : null}
       <Boton titulo={t('botiquin.form.guardar')} onPress={guardar} />
       <Boton titulo={t('botiquin.form.cancelar')} onPress={onCerrar} variante="secundario" />
-      {item ? <Boton titulo={t('botiquin.form.borrar')} onPress={borrar} /> : null}
+      {item ? <Boton titulo={t('botiquin.form.borrar')} onPress={borrar} variante="peligro" /> : null}
     </Pantalla>
   );
 }

@@ -73,17 +73,11 @@ export async function borrarItem(id: string): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(id);
 }
 
-// Demo: ítem que vence mañana y su aviso en ~10 s (el ítem se marca como avisado para no duplicarlo).
-export async function probarAviso(ahora: Date = new Date()): Promise<void> {
-  const fecha = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 12).toISOString();
-  const { items, actualizarItem } = useKitStore.getState();
-  const nombre = t('botiquin.aviso.pruebaNombre');
-  const datos = { nombre, cantidad: 1, fechaVencimiento: fecha, avisado: fecha };
-  if (items.some((i) => i.id === ID_ITEM_PRUEBA)) actualizarItem(ID_ITEM_PRUEBA, datos);
-  else useKitStore.setState((s) => ({ items: [...s.items, { id: ID_ITEM_PRUEBA, ...datos }] }));
+// Demo: notificación en ~10 s; no toca el botiquín.
+export async function probarAviso(): Promise<void> {
   await Notifications.scheduleNotificationAsync({
     identifier: ID_ITEM_PRUEBA,
-    content: contenido(nombre),
+    content: contenido(t('botiquin.aviso.pruebaNombre')),
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 10, channelId: CANAL },
   });
 }

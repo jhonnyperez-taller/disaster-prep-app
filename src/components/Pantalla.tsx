@@ -1,5 +1,5 @@
 import { ReactNode, useContext } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { HeaderShownContext } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,16 +26,19 @@ export function Pantalla({ children, tema = temaNormal, modal = false }: { child
   const conPestanas = useContext(BottomTabBarHeightContext) !== undefined;
   const { arriba, abajo } = margenesSistema(insets, conTitulo, conPestanas, modal);
   return (
-    <ScrollView
-      style={{ backgroundColor: tema.fondo }}
-      contentContainerStyle={[
-        styles.contenido,
-        { padding: tema.espaciado.l, paddingTop: tema.espaciado.l + arriba, paddingBottom: tema.espaciado.l + abajo, gap: tema.espaciado.m },
-      ]}
-    >
-      {children}
-    </ScrollView>
+    <KeyboardAvoidingView behavior="padding" style={[styles.flex, { backgroundColor: tema.fondo }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: tema.fondo }}
+        contentContainerStyle={[
+          styles.contenido,
+          { padding: tema.espaciado.l, paddingTop: tema.espaciado.l + arriba, paddingBottom: tema.espaciado.l + abajo, gap: tema.espaciado.m },
+        ]}
+      >
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({ contenido: { flexGrow: 1 } });
+const styles = StyleSheet.create({ flex: { flex: 1 }, contenido: { flexGrow: 1 } });

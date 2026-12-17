@@ -2,6 +2,7 @@ import { useCheckinStore } from './checkinStore';
 import { normalizarCodigo } from './grupo';
 import { usePlanStore } from './planStore';
 import type { Contacto, Persona, Plan } from './tipos';
+import { useYoStore } from './yoStore';
 
 const PREFIJO = 'alertaverde://plan?';
 const VERSION = '1';
@@ -59,5 +60,8 @@ export function importarPlan(plan: Plan): void {
       Object.entries(llegadas).filter(([id]) => mismoPlan && plan.personas.some((p) => p.id === id)),
     ),
   });
+  // «Soy yo» sigue valiendo solo con el mismo plan y si la persona sigue en él.
+  const yo = useYoStore.getState().personaId;
+  if (yo && !(mismoPlan && plan.personas.some((p) => p.id === yo))) useYoStore.getState().elegir(null);
   usePlanStore.getState().guardarPlan(plan);
 }
