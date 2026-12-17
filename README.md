@@ -6,8 +6,8 @@ App Android de preparación ante desastres que funciona **100 % sin conexión**:
 
 - **Guías** por tipo de evento (sismo, incendio, inundación, tormenta, corte de energía), con checklist; contenido local en JSON.
 - **Botiquín**: ítems, cantidades y fecha de vencimiento con notificación local y botón «Probar aviso de vencimiento».
-- **Plan**: punto de encuentro, ruta de evacuación, contactos, personas y roles. Se comparte entre teléfonos con un QR.
-- **Modo emergencia**: pasos clave del evento, punto de encuentro, contador y llamadas; con «Simular emergencia» para practicar.
+- **Plan**: punto de encuentro, ruta de evacuación, contactos, personas y roles.
+- **Modo emergencia**: pasos clave del evento, punto de encuentro, contador, llamadas y aviso por SMS a todos los contactos del plan (la app abre la de mensajes con el texto escrito y la persona pulsa enviar; no pide permiso de SMS); con «Simular emergencia» para practicar.
 - **Check-in por QR**: cada persona muestra su QR y se registra al escanearlo en el punto de encuentro.
 
 ## Requisitos
@@ -180,6 +180,7 @@ Marca cada punto con el APK instalado:
 - [ ] **Botiquín**: crea, edita y borra un ítem, asigna fecha de vencimiento; usa la plantilla sugerida y «Probar aviso de vencimiento» (concede el permiso de notificaciones).
 - [ ] **Plan**: edita punto de encuentro, ruta, contactos y personas con roles.
 - [ ] **Modo emergencia**: actívalo desde Inicio, revisa los pasos clave, el punto de encuentro, el contador, «Llamar a un contacto» y «Emergencias»; sal con «Salir».
+- [ ] **Aviso por SMS**: con 2 o más contactos, «Avisar a mis contactos» y cada mensaje abren la app de mensajes con todos los destinatarios y el texto (en un simulacro empieza con «[SIMULACRO]»).
 - [ ] **Simular emergencia**: debe verse la marca SIMULACRO.
 - [ ] **Compartir el plan** (dos teléfonos con planes creados por separado): B se une al plan de A y queda con el mismo lugar, punto de encuentro, contactos y personas; cancelar el aviso no cambia nada. Después, A escanea en Check-in el «Mi QR» de una persona mostrado en B.
 - [ ] **Check-in QR**: muestra el QR de una persona y escanéalo con otro teléfono (permite la cámara); comprueba el registro y la vibración; prueba también marcar a mano y «Reiniciar check-in».
@@ -189,6 +190,7 @@ Marca cada punto con el APK instalado:
 ## Límites conocidos
 
 - Solo Android 8+; sin iOS ni Expo Go.
+- Aviso por SMS: alguna app de mensajes puede tomar solo el primer destinatario; revisa la lista antes de enviar.
 - «Cerca de mí» (Bluetooth) está en la Fase 2; ver la sección Bluetooth. APK generado; pendiente de probar en dos teléfonos reales.
 - Los datos no tienen copia de seguridad: desinstalar la app los borra.
 - Ícono y splash son provisionales (círculo `#3DDC84` sobre `#0B1220`).
