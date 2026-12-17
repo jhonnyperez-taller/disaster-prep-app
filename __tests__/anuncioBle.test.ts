@@ -9,7 +9,7 @@ import {
   vigentes,
   VENTANA_MS,
 } from '../src/services/anuncioBle';
-import { analizarQrGrupo, contenidoQrGrupo, normalizarCodigo, nuevoCodigoGrupo } from '../src/storage/grupo';
+import { normalizarCodigo, nuevoCodigoGrupo } from '../src/storage/grupo';
 
 test('el anuncio se codifica en 8 bytes y se decodifica igual', () => {
   const a = { grupo: hashGrupo('ABCD2345'), id: 'a1b2c3d4', estado: 'ayuda' as const };
@@ -57,13 +57,9 @@ test('el RSSI se suaviza y solo cuentan los vistos en los últimos 30 s', () => 
   expect(vigentes(v, 1001 + VENTANA_MS)).toHaveLength(0);
 });
 
-test('código de grupo: generado, escrito a mano y por QR', () => {
+test('código de grupo: generado y normalizado', () => {
   const c = nuevoCodigoGrupo();
   expect(normalizarCodigo(c)).toBe(c);
   expect(normalizarCodigo(` ${c.toLowerCase()} `)).toBe(c);
   expect(normalizarCodigo('corto')).toBeNull();
-  expect(contenidoQrGrupo('ABCD2345')).toBe('alertaverde://grupo?codigo=ABCD2345');
-  expect(analizarQrGrupo(contenidoQrGrupo(c))).toBe(c);
-  expect(analizarQrGrupo('alertaverde://checkin?plan=x&persona=y')).toBeNull();
-  expect(analizarQrGrupo('alertaverde://grupo?codigo=%E0%A4%A')).toBeNull();
 });

@@ -1,19 +1,16 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, Text, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 
 import { Boton } from '../components/Boton';
-import { Campo } from '../components/Campo';
 import { Encabezado } from '../components/Encabezado';
-import { EscanerQr } from '../components/EscanerQr';
 import { Pantalla } from '../components/Pantalla';
 import { temaNormal } from '../components/tema';
 import { Tarjeta } from '../components/Tarjeta';
 import { rellenar, t } from '../i18n';
 import { categoriaDistancia, hashGrupo, vigentes, type Estado, type Vistos } from '../services/anuncioBle';
 import { iniciarDeteccion, pedirPermisos, tienePermisos, type Problema } from '../services/deteccionBle';
-import { analizarQrGrupo, contenidoQrGrupo, normalizarCodigo, nuevoCodigoGrupo } from '../storage/grupo';
+import { nuevoCodigoGrupo } from '../storage/grupo';
 import { usePlanStore } from '../storage/planStore';
 
 const tema = temaNormal;
@@ -29,9 +26,6 @@ export default function CercaDeMi() {
   const [vistos, setVistos] = useState<Vistos>({});
   const [ahora, setAhora] = useState(() => Date.now());
   const [problemas, setProblemas] = useState<Problema[]>([]);
-  const [escaneando, setEscaneando] = useState(false);
-  const [texto, setTexto] = useState('');
-  const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
   const deteccion = useRef<ReturnType<typeof iniciarDeteccion> | null>(null);
 
   // Planes anteriores a la Fase 2: se les asigna un código la primera vez que entran aquí.
@@ -98,15 +92,6 @@ export default function CercaDeMi() {
     deteccion.current?.cambiarEstado(e);
   };
 
-  const unirse = (nuevo: string | null, error: string) => {
-    setEscaneando(false);
-    if (!nuevo) return setMensaje({ texto: error, error: true });
-    detener();
-    usePlanStore.getState().actualizarPlan({ codigoGrupo: nuevo });
-    setTexto('');
-    setMensaje({ texto: t('cercaDeMi.unido'), error: false });
-  };
-
   const cerca = vigentes(vistos, ahora)
     .map((v) => ({ ...v, distancia: categoriaDistancia(v.rssi) }))
     .sort((a, b) => ORDEN[a.distancia] - ORDEN[b.distancia]);
@@ -150,29 +135,12 @@ export default function CercaDeMi() {
 
       <Text accessibilityRole="header" style={styles.seccion}>{t('cercaDeMi.grupo')}</Text>
       <Text style={{ color: tema.texto, fontSize: 18 }}>{rellenar(t('cercaDeMi.codigo'), { codigo })}</Text>
-      <View accessible accessibilityLabel={t('cercaDeMi.qrGrupo')} style={styles.marco}>
-        <QRCode value={contenidoQrGrupo(codigo)} size={200} backgroundColor="#FFFFFF" color="#000000" />
-      </View>
-
-      <Text accessibilityRole="header" style={styles.seccion}>{t('cercaDeMi.unirse')}</Text>
-      {escaneando ? (
-        <EscanerQr onLeido={(c) => unirse(analizarQrGrupo(c), t('cercaDeMi.qrInvalido'))} onCerrar={() => setEscaneando(false)} />
-      ) : (
-        <Boton tema={claro} titulo={t('cercaDeMi.escanear')} onPress={() => { setMensaje(null); setEscaneando(true); }} />
-      )}
-      <Campo etiqueta={t('cercaDeMi.escribirCodigo')} valor={texto} onCambio={setTexto} />
-      <Boton tema={claro} titulo={t('cercaDeMi.usarCodigo')} onPress={() => unirse(normalizarCodigo(texto), t('cercaDeMi.codigoInvalido'))} />
-      {mensaje ? (
-        <Text accessibilityRole="alert" style={{ color: mensaje.error ? tema.aviso : tema.acento, fontSize: 16, fontWeight: '600' }}>
-          {mensaje.texto}
-        </Text>
-      ) : null}
+      <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('cercaDeMi.comoUnirse')}</Text>
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  marco: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, alignSelf: 'center' },
   seccion: { color: tema.texto, fontSize: 20, fontWeight: '700', marginTop: 12 },
 });

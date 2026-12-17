@@ -125,6 +125,18 @@ export const es = {
     errorRol: 'Elige o escribe un rol',
     borrarPersonaTitulo: '¿Borrar persona?',
     borrarPersonaAviso: 'Dejará de contar en el check-in.',
+    compartir: 'Compartir plan',
+    unirse: 'Unirse a un plan',
+    compartirAyuda:
+      'En el otro teléfono abre Plan → «Unirse a un plan» y escanea este código. Si cambias el plan, vuelve a compartirlo.',
+    qrPlan: 'Código QR del plan',
+    qrDemasiadoGrande: 'El plan es demasiado grande para un código QR. Quita contactos o personas, o acorta los textos.',
+    reemplazarTitulo: '¿Reemplazar tu plan?',
+    reemplazarAviso: 'Tu plan actual se reemplazará por el del código escaneado.',
+    reemplazar: 'Reemplazar',
+    errorQrFormato: 'Este código QR no es de un plan de Alerta Verde.',
+    errorQrVersion: 'Este plan se compartió con una versión distinta de Alerta Verde. Actualiza la app en ambos teléfonos.',
+    errorQrIncompleto: 'El código del plan está incompleto o dañado. Pide que lo compartan de nuevo.',
   },
   modoEmergencia: {
     titulo: 'Modo emergencia',
@@ -189,7 +201,7 @@ export const es = {
   },
   cercaDeMi: {
     titulo: 'Cerca de mí',
-    sinPlan: 'Primero crea tu plan en la pestaña Plan para tener un grupo.',
+    sinPlan: 'Primero crea un plan o únete a uno en la pestaña Plan para tener un grupo.',
     explicacion:
       'Para ver a las personas de tu grupo sin internet, la app usa Bluetooth: anuncia un código anónimo de tu grupo y busca los de otros teléfonos. No se envía ningún nombre ni dato personal. Android pedirá permiso de Bluetooth (en Android 8 a 11, de ubicación; la app no usa tu ubicación).',
     continuar: 'Entendido, continuar',
@@ -215,14 +227,7 @@ export const es = {
     errorEscaneo: 'No se pudo buscar dispositivos cercanos. Revisa el Bluetooth y los permisos.',
     grupo: 'Tu grupo',
     codigo: 'Código del grupo: {codigo}',
-    qrGrupo: 'Código QR para unirse al grupo',
-    unirse: 'Unirse a otro grupo',
-    escanear: 'Escanear QR del grupo',
-    escribirCodigo: 'Código del grupo',
-    usarCodigo: 'Unirse con el código',
-    codigoInvalido: 'Código no válido. Tiene 8 letras y números.',
-    qrInvalido: 'Este código QR no es de un grupo de Alerta Verde.',
-    unido: 'Te uniste al grupo.',
+    comoUnirse: 'Para sumar a alguien a tu grupo, usa «Compartir plan» en la pestaña Plan. Para entrar a otro, «Unirse a un plan».',
   },
   roles: {
     lider: 'Líder de evacuación',

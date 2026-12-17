@@ -86,6 +86,7 @@ Guarda el keystore y sus contraseñas en un lugar seguro: si lo pierdes, no podr
 - **No hay red**: la app no hace ninguna llamada de red; se verifica buscando `fetch`, `axios`, `XMLHttpRequest` y `WebSocket` en `src/` sin resultados. Funciona igual en modo avión. El permiso `INTERNET` no se bloquea porque el development build lo necesita para conectarse a Metro.
 - **«Personalizar con IA» se omitió**: sin servidor propio, la clave del proveedor de IA quedaría dentro del APK y sería extraíble. Por eso no hay secretos en el repo ni en el APK.
 - **Almacenamiento local**: botiquín, plan y check-ins viven en el teléfono (AsyncStorage). No se sincronizan ni hay copia de seguridad.
+- **Compartir el plan**: «Compartir plan» muestra un QR (`alertaverde://plan?v=1&d=<plan en JSON>`) con todo el plan y el código de grupo; «Unirse a un plan» lo escanea y, tras confirmar, reemplaza el plan del teléfono. El plan conserva su id, así que el check-in funciona entre teléfonos. Los cambios posteriores no se sincronizan: se vuelve a compartir. Al importar el mismo plan se conservan las llegadas; con otro plan el check-in empieza de cero.
 - **Permisos Android**: `CAMERA` (leer QR), `POST_NOTIFICATIONS` (vencimientos), `VIBRATE` y, para «Cerca de mí», `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` (Android 12+) y ubicación (solo Android 8 a 11). El resto (micrófono, almacenamiento) está bloqueado en `app.json` (`blockedPermissions`).
 
 ## Bluetooth: «Cerca de mí» (Fase 2)
@@ -94,7 +95,7 @@ Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los d
 
 ### Cómo funciona
 
-- **Grupo**: cada plan tiene un código de 8 caracteres (se crea con el plan; los planes antiguos lo reciben al entrar por primera vez en «Cerca de mí»). Para unirse, la otra persona escanea el QR «Unirse al grupo» (`alertaverde://grupo?codigo=<codigo>`) o escribe el código.
+- **Grupo**: cada plan tiene un código de 8 caracteres (se crea con el plan; los planes antiguos lo reciben al compartirlos o al entrar por primera vez en «Cerca de mí»). El código viaja en el QR del plan: quien se une al plan queda en el mismo grupo.
 - **Por el aire** viaja solo: UUID de servicio de Alerta Verde (`6f1a7c10-5b0e-4c52-9d1e-a1e47a0b3f01`) y 8 bytes de datos de fabricante: hash de 24 bits del código de grupo, id aleatorio de 32 bits (nuevo en cada sesión) y estado. Ningún nombre ni dato personal.
 - **Escaneo** con `react-native-ble-plx`, filtrado por ese servicio. Se cuentan los dispositivos del mismo grupo vistos en los últimos 30 s; el RSSI se suaviza (media exponencial, α = 0,3).
 - **Anuncio** con un Expo Module local (`modules/alerta-verde-advertiser`, `BluetoothLeAdvertiser` de Android), no con `react-native-ble-advertiser`: ese paquete no se actualiza desde 2022 y la app usa la nueva arquitectura de React Native.
@@ -114,8 +115,8 @@ Cada teléfono anuncia por Bluetooth Low Energy un dato anónimo y escanea los d
 
 ### Cómo probarla (dos teléfonos con el APK)
 
-- [ ] En ambos: instala el APK, crea un plan (o abre «Cerca de mí» si ya existe).
-- [ ] Teléfono A: abre «Cerca de mí» y muestra el QR del grupo. Teléfono B: «Escanear QR del grupo» (o escribe el código). Comprueba que ambos muestran el mismo código.
+- [ ] En ambos: instala el APK.
+- [ ] Teléfono A: Plan → «Compartir plan». Teléfono B: Plan → «Unirse a un plan», escanea y confirma. Abre «Cerca de mí» en ambos y comprueba que muestran el mismo código.
 - [ ] Ambos: lee la explicación, concede los permisos (en Android 12+ los tres de Bluetooth) y pulsa «Iniciar detección».
 - [ ] En menos de 30 s cada uno lista al otro como «1 persona de tu grupo cerca», con el estado elegido por el otro.
 - [ ] Cambia el estado en uno («Necesito ayuda») y comprueba que el otro lo ve cambiar.
@@ -181,6 +182,7 @@ Marca cada punto con el APK instalado:
 - [ ] **Modo emergencia**: actívalo desde Inicio, revisa los pasos clave, el punto de encuentro, el contador, «Llamar a un contacto» y «Emergencias»; sal con «Salir».
 - [ ] **Aviso por SMS**: con 2 o más contactos, «Avisar a mis contactos» y cada mensaje abren la app de mensajes con todos los destinatarios y el texto (en un simulacro empieza con «[SIMULACRO]»).
 - [ ] **Simular emergencia**: debe verse la marca SIMULACRO.
+- [ ] **Compartir el plan** (dos teléfonos con planes creados por separado): B se une al plan de A y queda con el mismo lugar, punto de encuentro, contactos y personas; cancelar el aviso no cambia nada. Después, A escanea en Check-in el «Mi QR» de una persona mostrado en B.
 - [ ] **Check-in QR**: muestra el QR de una persona y escanéalo con otro teléfono (permite la cámara); comprueba el registro y la vibración; prueba también marcar a mano y «Reiniciar check-in».
 - [ ] Cierra la app desde recientes y reábrela: botiquín, plan y check-ins siguen ahí.
 - [ ] **Notificación de vencimiento real**: pon un ítem que venza pronto y comprueba que llega el aviso programado.
