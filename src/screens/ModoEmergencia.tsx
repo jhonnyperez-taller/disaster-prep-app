@@ -10,6 +10,7 @@ import { temaAltoContraste as tema } from '../components/tema';
 import { obtenerGuia, TIPOS_GUIA } from '../data/guias';
 import { t } from '../i18n';
 import type { RootStackParamList } from '../navigation/tipos';
+import { enlaceSms, mensajesAviso } from '../services/sms';
 import { usePlanStore } from '../storage/planStore';
 import { formatearTiempo, segundosTranscurridos, Sesion, useSesionStore } from '../storage/sesionStore';
 
@@ -55,6 +56,7 @@ function Activa({ sesion }: { sesion: Sesion }) {
   const plan = usePlanStore((s) => s.plan);
   const [ahora, setAhora] = useState(() => Date.now());
   const [eligiendo, setEligiendo] = useState(false);
+  const [avisando, setAvisando] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 1000);
@@ -98,7 +100,10 @@ function Activa({ sesion }: { sesion: Sesion }) {
           : t('modoEmergencia.sinPuntoEncuentro')}
       </Text>
       {contactos.length > 0 ? (
-        <Boton grande tema={tema} titulo={t('modoEmergencia.llamarContacto')} onPress={() => setEligiendo(true)} />
+        <>
+          <Boton grande tema={tema} titulo={t('modoEmergencia.llamarContacto')} onPress={() => setEligiendo(true)} />
+          <Boton grande tema={tema} titulo={t('modoEmergencia.avisarContactos')} onPress={() => setAvisando(true)} />
+        </>
       ) : (
         <Text style={styles.paso}>{t('modoEmergencia.sinContactos')}</Text>
       )}
@@ -131,6 +136,25 @@ function Activa({ sesion }: { sesion: Sesion }) {
             />
           ))}
           <Boton grande tema={tema} titulo={t('modoEmergencia.cancelar')} onPress={() => setEligiendo(false)} />
+        </Pantalla>
+      </Modal>
+
+      <Modal visible={avisando} animationType="slide" onRequestClose={() => setAvisando(false)}>
+        <Pantalla tema={tema}>
+          <Text style={styles.titulo}>{t('modoEmergencia.elegirMensaje')}</Text>
+          {mensajesAviso(plan?.puntoEncuentro).map(({ titulo, mensaje }) => (
+            <Boton
+              key={titulo}
+              grande
+              tema={tema}
+              titulo={titulo}
+              onPress={() => {
+                setAvisando(false);
+                Linking.openURL(enlaceSms(contactos.map((c) => c.telefono), mensaje, sesion.simulacro));
+              }}
+            />
+          ))}
+          <Boton grande tema={tema} titulo={t('modoEmergencia.cancelar')} onPress={() => setAvisando(false)} />
         </Pantalla>
       </Modal>
     </Pantalla>
