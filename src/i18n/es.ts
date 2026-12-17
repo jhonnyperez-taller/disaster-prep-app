@@ -194,6 +194,8 @@ export const es = {
     nadieLlego: 'Nadie ha llegado',
     escanear: 'Escanear',
     miQr: 'Mi QR',
+    quienEres: '¿Quién eres? Elige tu nombre para mostrar tu QR',
+    soyYoNombre: 'Soy {nombre}',
     marcar: 'Marcar a salvo',
     desmarcar: 'Desmarcar',
     confirmarMarcar: '¿Marcar a {nombre} como a salvo?',

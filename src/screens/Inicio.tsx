@@ -4,6 +4,7 @@ import { BriefcaseMedical, ClipboardList, Play, Radar, Siren, UsersRound } from 
 
 import { Aviso } from '../components/Aviso';
 import { Boton } from '../components/Boton';
+import { BotonMiQr } from '../components/BotonMiQr';
 import { Encabezado } from '../components/Encabezado';
 import { Pantalla } from '../components/Pantalla';
 import { Tarjeta } from '../components/Tarjeta';
@@ -69,6 +70,7 @@ export default function Inicio() {
         descripcion={t('inicio.cercaDeMiDescripcion')}
         onPress={() => navigation.navigate('CercaDeMi')}
       />
+      <BotonMiQr />
       <Aviso />
     </Pantalla>
   );

@@ -1,9 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, Vibration, View } from 'react-native';
 
 import { Boton } from '../components/Boton';
+import { BotonMiQr } from '../components/BotonMiQr';
 import { EscanerQr } from '../components/EscanerQr';
 import { Encabezado } from '../components/Encabezado';
 import { Pantalla } from '../components/Pantalla';
@@ -13,7 +14,7 @@ import { rellenar, t } from '../i18n';
 import type { RootStackParamList } from '../navigation/tipos';
 import { useCheckinStore } from '../storage/checkinStore';
 import { usePlanStore } from '../storage/planStore';
-import { analizarQr } from '../storage/qrCheckin';
+import { analizarQr, filtrarLectura, type UltimaLectura } from '../storage/qrCheckin';
 
 const tema = temaNormal;
 
@@ -24,6 +25,7 @@ export default function CheckIn() {
   const plan = usePlanStore((s) => s.plan);
   const llegadas = useCheckinStore((s) => s.llegadas);
   const [escaneando, setEscaneando] = useState(false);
+  const ultima = useRef<UltimaLectura>(null); // la cámara avisa varias veces del mismo QR
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null);
 
   if (!plan || plan.personas.length === 0) {
@@ -39,7 +41,9 @@ export default function CheckIn() {
   const store = useCheckinStore.getState();
 
   const alLeer = (contenido: string) => {
-    setEscaneando(false);
+    const f = filtrarLectura(ultima.current, contenido);
+    ultima.current = f.ultima;
+    if (!f.procesar) return;
     const r = analizarQr(contenido, plan);
     if (!r.ok) {
       const texto = { formato: t('checkIn.errorFormato'), otroPlan: t('checkIn.errorOtroPlan'), personaBorrada: t('checkIn.errorPersonaBorrada') }[r.motivo];
@@ -87,8 +91,9 @@ export default function CheckIn() {
       {escaneando ? (
         <EscanerQr onLeido={alLeer} onCerrar={() => setEscaneando(false)} />
       ) : (
-        <Boton grande titulo={t('checkIn.escanear')} onPress={() => { setMensaje(null); setEscaneando(true); }} />
+        <Boton grande titulo={t('checkIn.escanear')} onPress={() => { setMensaje(null); ultima.current = null; setEscaneando(true); }} />
       )}
+      <BotonMiQr />
       {mensaje ? (
         <Text accessibilityRole="alert" style={{ color: mensaje.error ? tema.aviso : tema.acento, fontSize: tema.tipografia.subtitulo, fontWeight: '600' }}>
           {mensaje.texto}
