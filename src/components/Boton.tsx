@@ -51,7 +51,10 @@ export function Boton({
       ]}
     >
       {Icono ? <Icono size={grande ? 32 : 20} color={c.texto} aria-hidden /> : null}
-      <Text style={{ color: c.texto, fontWeight: '700', fontSize: grande ? tipografia.grande : tipografia.cuerpo }}>
+      <Text
+        numberOfLines={2}
+        style={[styles.texto, { color: c.texto, fontWeight: '700', fontSize: grande ? tipografia.grande : tipografia.cuerpo }]}
+      >
         {titulo}
       </Text>
     </Pressable>
@@ -59,7 +62,9 @@ export function Boton({
 }
 
 const styles = StyleSheet.create({
+  texto: { flexShrink: 1, textAlign: 'center' },
   base: {
+    paddingVertical: 8,
     minHeight: OBJETIVO_TACTIL_MIN,
     minWidth: OBJETIVO_TACTIL_MIN,
     borderWidth: 1,

@@ -49,8 +49,8 @@ test('ítem vencido o sin fecha: no se programa nada', async () => {
   expect(programar).not.toHaveBeenCalled();
 });
 
-test('probar aviso: ítem que vence mañana y notificación en 10 s', async () => {
-  await probarAviso(ahora);
-  expect(useKitStore.getState().items[0].fechaVencimiento).toBe(enDias(1));
+test('probar aviso: notificación en 10 s sin tocar el botiquín', async () => {
+  await probarAviso();
+  expect(useKitStore.getState().items).toEqual([]);
   expect(programar.mock.calls[0][0].trigger).toMatchObject({ type: 'timeInterval', seconds: 10 });
 });

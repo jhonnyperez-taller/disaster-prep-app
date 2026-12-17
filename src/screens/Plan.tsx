@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, BackHandler, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Boton } from '../components/Boton';
@@ -201,7 +202,7 @@ function Acciones({ nombre, onEditar, onBorrar }: { nombre: string; onEditar: ()
   return (
     <View style={styles.fila}>
       <Boton titulo={t('plan.editarItem')} accessibilityLabel={`${t('plan.editarItem')} ${nombre}`} onPress={onEditar} variante="secundario" />
-      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} variante="secundario" />
+      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} variante="peligro" />
     </View>
   );
 }
@@ -226,6 +227,12 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       { text: t('plan.borrar'), style: 'destructive', onPress: () => store.eliminarPersona(id) },
     ]);
 
+  const borrarContacto = (id: string, nombre: string) =>
+    Alert.alert(t('plan.borrarContactoTitulo'), `${nombre}. ${t('plan.borrarContactoAviso')}`, [
+      { text: t('plan.cancelar'), style: 'cancel' },
+      { text: t('plan.borrar'), style: 'destructive', onPress: () => store.eliminarContacto(id) },
+    ]);
+
   const compartir = () => {
     // Los planes antiguos y el demo no tienen código de grupo; el QR lo necesita.
     if (!plan.codigoGrupo) store.actualizarPlan({ codigoGrupo: nuevoCodigoGrupo() });
@@ -246,13 +253,13 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
       {plan.contactos.length === 0 ? <Text style={{ color: tema.textoSuave }}>{t('plan.sinContactos')}</Text> : null}
       {plan.contactos.map((c) => (
         <View key={c.id} style={styles.item}>
-          <Tarjeta
-            titulo={c.nombre}
-            descripcion={[c.relacion, c.telefono].filter(Boolean).join(' · ')}
-            accessibilityLabel={`${t('plan.llamar')} ${c.nombre}`}
+          <Tarjeta titulo={c.nombre} descripcion={[c.relacion, c.telefono].filter(Boolean).join(' · ')} />
+          <Boton
+            titulo={t('plan.llamar')}
+            accessibilityLabel={`${t('plan.llamarA')} ${c.nombre}`}
             onPress={() => Linking.openURL(`tel:${c.telefono.replace(/\s/g, '')}`)}
           />
-          <Acciones nombre={c.nombre} onEditar={() => ir({ tipo: 'contacto', id: c.id })} onBorrar={() => store.eliminarContacto(c.id)} />
+          <Acciones nombre={c.nombre} onEditar={() => ir({ tipo: 'contacto', id: c.id })} onBorrar={() => borrarContacto(c.id, c.nombre)} />
         </View>
       ))}
       <Boton titulo={t('plan.agregarContacto')} onPress={() => ir({ tipo: 'contacto' })} />
@@ -281,7 +288,21 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
 
 export default function Plan() {
   const [vista, setVista] = useState<Vista>({ tipo: 'ver' });
-  const volver = () => setVista({ tipo: 'ver' });
+  const volver = useCallback(() => setVista({ tipo: 'ver' }), []);
+  const enVistaPrincipal = vista.tipo === 'ver';
+  // Atrás de Android: de un formulario o del escáner a la vista principal.
+  useFocusEffect(
+    useCallback(() => {
+      if (enVistaPrincipal) return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        volver();
+        return true;
+      });
+      return () => sub.remove();
+    }, [enVistaPrincipal, volver]),
+  );
+  // Al salir de la pestaña se vuelve a la vista principal (y se apaga la cámara).
+  useFocusEffect(useCallback(() => volver, [volver]));
   return (
     <Pantalla>
       <Encabezado titulo={t('plan.titulo')} />
