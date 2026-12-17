@@ -19,7 +19,7 @@ export default function MiQr() {
     <Pantalla>
       <View style={styles.centro}>
         <Text style={styles.nombre}>{persona.nombre}</Text>
-        <Text style={{ color: tema.textoSuave, fontSize: 18 }}>{persona.rol}</Text>
+        <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.subtitulo }}>{persona.rol}</Text>
         <View accessible accessibilityLabel={rellenar(t('checkIn.qrDe'), { nombre: persona.nombre })} style={styles.marco}>
           <QRCode value={contenidoQr(plan.id, persona.id)} size={width - 80} backgroundColor="#FFFFFF" color="#000000" />
         </View>
@@ -29,7 +29,7 @@ export default function MiQr() {
 }
 
 const styles = StyleSheet.create({
-  centro: { alignItems: 'center', gap: 12, paddingTop: 12 },
-  nombre: { color: tema.texto, fontSize: 28, fontWeight: '700' },
-  marco: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16 },
+  centro: { alignItems: 'center', gap: tema.espaciado.m, paddingTop: tema.espaciado.m },
+  nombre: { color: tema.texto, fontSize: tema.tipografia.titulo, fontWeight: '700' },
+  marco: { backgroundColor: '#FFFFFF', padding: tema.espaciado.l, borderRadius: tema.radios.m },
 });

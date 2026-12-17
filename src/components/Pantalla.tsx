@@ -5,10 +5,13 @@ import { Tema, temaNormal } from './tema';
 
 export function Pantalla({ children, tema = temaNormal }: { children: ReactNode; tema?: Tema }) {
   return (
-    <ScrollView style={{ backgroundColor: tema.fondo }} contentContainerStyle={styles.contenido}>
+    <ScrollView
+      style={{ backgroundColor: tema.fondo }}
+      contentContainerStyle={[styles.contenido, { padding: tema.espaciado.l, gap: tema.espaciado.m }]}
+    >
       {children}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({ contenido: { padding: 16, gap: 12, flexGrow: 1 } });
+const styles = StyleSheet.create({ contenido: { flexGrow: 1 } });

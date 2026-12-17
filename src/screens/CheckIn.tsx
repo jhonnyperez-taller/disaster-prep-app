@@ -16,7 +16,6 @@ import { usePlanStore } from '../storage/planStore';
 import { analizarQr } from '../storage/qrCheckin';
 
 const tema = temaNormal;
-const claro = { ...tema, acento: tema.superficie, textoSobreAcento: tema.texto };
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 
@@ -30,7 +29,7 @@ export default function CheckIn() {
   if (!plan || plan.personas.length === 0) {
     return (
       <Pantalla>
-        <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('checkIn.sinPlan')}</Text>
+        <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.cuerpo }}>{t('checkIn.sinPlan')}</Text>
       </Pantalla>
     );
   }
@@ -63,13 +62,13 @@ export default function CheckIn() {
       <Tarjeta titulo={p.nombre} descripcion={salvo ? rellenar(t('checkIn.llegada'), { hora: hora(llegadas[p.id]) }) : p.rol} />
       <View style={styles.fila}>
         <Boton
-          tema={claro}
+          variante="secundario"
           titulo={t('checkIn.miQr')}
           accessibilityLabel={`${t('checkIn.miQr')} ${p.nombre}`}
           onPress={() => navigation.navigate('MiQr', { personaId: p.id })}
         />
         <Boton
-          tema={claro}
+          variante="secundario"
           titulo={t(salvo ? 'checkIn.desmarcar' : 'checkIn.marcar')}
           accessibilityLabel={`${t(salvo ? 'checkIn.desmarcar' : 'checkIn.marcar')} ${p.nombre}`}
           onPress={() =>
@@ -91,7 +90,7 @@ export default function CheckIn() {
         <Boton grande titulo={t('checkIn.escanear')} onPress={() => { setMensaje(null); setEscaneando(true); }} />
       )}
       {mensaje ? (
-        <Text accessibilityRole="alert" style={{ color: mensaje.error ? tema.aviso : tema.acento, fontSize: 18, fontWeight: '600' }}>
+        <Text accessibilityRole="alert" style={{ color: mensaje.error ? tema.aviso : tema.acento, fontSize: tema.tipografia.subtitulo, fontWeight: '600' }}>
           {mensaje.texto}
         </Text>
       ) : null}
@@ -103,7 +102,7 @@ export default function CheckIn() {
       {aSalvo.length === 0 ? <Text style={{ color: tema.textoSuave }}>{t('checkIn.nadieLlego')}</Text> : aSalvo.map((p) => fila(p, true))}
 
       <Boton
-        tema={claro}
+        variante="secundario"
         titulo={t('checkIn.reiniciar')}
         onPress={() => confirmar(`${t('checkIn.reiniciar')}. ${t('checkIn.confirmarReiniciar')}`, store.reiniciar)}
       />
@@ -112,7 +111,7 @@ export default function CheckIn() {
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', gap: 12 },
-  item: { gap: 8 },
-  seccion: { color: tema.texto, fontSize: 20, fontWeight: '700', marginTop: 12 },
+  fila: { flexDirection: 'row', gap: tema.espaciado.m },
+  item: { gap: tema.espaciado.s },
+  seccion: { color: tema.texto, fontSize: tema.tipografia.seccion, fontWeight: '700', marginTop: tema.espaciado.m },
 });

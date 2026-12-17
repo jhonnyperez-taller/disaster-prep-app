@@ -1,4 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { CircleCheck, CircleSlash, OctagonAlert, TriangleAlert } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -21,8 +23,13 @@ import { useKitStore } from '../storage/kitStore';
 import type { KitItem } from '../storage/tipos';
 
 const ORDEN: Record<EstadoItem, number> = { vencido: 0, porVencer: 1, vigente: 2, sinVencimiento: 2 };
-const ICONO: Record<EstadoItem, string> = { vigente: '✓', porVencer: '⚠', vencido: '✕', sinVencimiento: '–' };
-const COLOR: Record<EstadoItem, string> = { vigente: tema.acento, porVencer: tema.aviso, vencido: '#FF6B6B', sinVencimiento: tema.textoSuave };
+const ICONO: Record<EstadoItem, LucideIcon> = {
+  vigente: CircleCheck,
+  porVencer: TriangleAlert,
+  vencido: OctagonAlert,
+  sinVencimiento: CircleSlash,
+};
+const COLOR: Record<EstadoItem, string> = { vigente: tema.acento, porVencer: tema.aviso, vencido: tema.peligro, sinVencimiento: tema.textoSuave };
 
 const PLANTILLA = ['venda', 'gasa', 'alcohol', 'linterna', 'agua', 'pilas', 'silbato', 'medicinas'] as const;
 
@@ -105,6 +112,7 @@ export default function Botiquin() {
         const estado = estadoItem(item.fechaVencimiento, ahora);
         const estadoTexto = estado === 'sinVencimiento' ? t('botiquin.sinVencimiento') : t(`botiquin.estado.${estado}`);
         const fecha = item.fechaVencimiento ? `${t('botiquin.vence')} ${fechaLegible(item.fechaVencimiento)}` : t('botiquin.sinVencimiento');
+        const IconoEstado = ICONO[estado];
         const detalle = `${t('botiquin.cantidad')}: ${item.cantidad}${item.unidad ? ` ${item.unidad}` : ''} · ${fecha}`;
         return (
           <Pressable
@@ -118,9 +126,10 @@ export default function Botiquin() {
               <Text style={styles.nombre}>{item.nombre}</Text>
               <Text style={styles.suave}>{detalle}</Text>
             </View>
-            <Text style={[styles.estado, { color: COLOR[estado] }]}>
-              {ICONO[estado]} {estadoTexto}
-            </Text>
+            <View style={styles.estadoFila}>
+              <IconoEstado size={18} color={COLOR[estado]} aria-hidden />
+              <Text style={[styles.estado, { color: COLOR[estado] }]}>{estadoTexto}</Text>
+            </View>
           </Pressable>
         );
       })}
@@ -197,37 +206,38 @@ function Formulario({
       ) : null}
       {error ? <Text style={[styles.texto, { color: COLOR.vencido }]}>{error}</Text> : null}
       <Boton titulo={t('botiquin.form.guardar')} onPress={guardar} />
-      <Boton titulo={t('botiquin.form.cancelar')} onPress={onCerrar} />
+      <Boton titulo={t('botiquin.form.cancelar')} onPress={onCerrar} variante="secundario" />
       {item ? <Boton titulo={t('botiquin.form.borrar')} onPress={borrar} /> : null}
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  caja: { borderWidth: 1, borderColor: tema.aviso, borderRadius: 12, padding: 12, gap: 12 },
-  texto: { color: tema.texto, fontSize: 16 },
-  suave: { color: tema.textoSuave, fontSize: 14 },
+  caja: { borderWidth: 1, borderColor: tema.aviso, borderRadius: tema.radios.s, padding: tema.espaciado.m, gap: tema.espaciado.m },
+  texto: { color: tema.texto, fontSize: tema.tipografia.cuerpo },
+  suave: { color: tema.textoSuave, fontSize: tema.tipografia.pequeno },
   fila: {
     minHeight: OBJETIVO_TACTIL_MIN,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: tema.radios.s,
+    padding: tema.espaciado.m,
     backgroundColor: tema.superficie,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: tema.espaciado.s,
   },
   filaTexto: { flex: 1 },
-  nombre: { color: tema.texto, fontSize: 18, fontWeight: '600' },
-  estado: { fontSize: 14, fontWeight: '700' },
+  nombre: { color: tema.texto, fontSize: tema.tipografia.subtitulo, fontWeight: '600' },
+  estadoFila: { flexDirection: 'row', alignItems: 'center', gap: tema.espaciado.xs },
+  estado: { fontSize: tema.tipografia.pequeno, fontWeight: '700' },
   input: {
     minHeight: OBJETIVO_TACTIL_MIN,
     borderWidth: 1,
     borderColor: tema.borde,
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    borderRadius: tema.radios.s,
+    paddingHorizontal: tema.espaciado.m,
     color: tema.texto,
     backgroundColor: tema.superficie,
-    fontSize: 16,
+    fontSize: tema.tipografia.cuerpo,
   },
 });

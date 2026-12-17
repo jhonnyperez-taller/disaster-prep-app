@@ -11,14 +11,11 @@ export function Aviso({ tema = temaNormal }: { tema?: Tema }) {
       accessible
       accessibilityRole="text"
       accessibilityLabel={texto}
-      style={[styles.contenedor, { borderColor: tema.aviso }]}
+      style={[styles.contenedor, { borderColor: tema.aviso, borderRadius: tema.radios.s, padding: tema.espaciado.m }]}
     >
-      <Text style={[styles.texto, { color: tema.texto }]}>{texto}</Text>
+      <Text style={{ color: tema.texto, fontSize: tema.tipografia.pequeno }}>{texto}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  contenedor: { borderWidth: 1, borderRadius: 12, padding: 12 },
-  texto: { fontSize: 14 },
-});
+const styles = StyleSheet.create({ contenedor: { borderWidth: 1 } });

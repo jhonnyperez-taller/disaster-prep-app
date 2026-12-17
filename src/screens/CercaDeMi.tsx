@@ -14,7 +14,6 @@ import { nuevoCodigoGrupo } from '../storage/grupo';
 import { usePlanStore } from '../storage/planStore';
 
 const tema = temaNormal;
-const claro = { ...tema, acento: tema.superficie, textoSobreAcento: tema.texto };
 const ORDEN = { muyCerca: 0, cerca: 1, lejos: 2 };
 
 export default function CercaDeMi() {
@@ -60,7 +59,7 @@ export default function CercaDeMi() {
   if (!plan || !codigo) {
     return (
       <Pantalla>
-        <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('cercaDeMi.sinPlan')}</Text>
+        <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.cuerpo }}>{t('cercaDeMi.sinPlan')}</Text>
       </Pantalla>
     );
   }
@@ -71,11 +70,11 @@ export default function CercaDeMi() {
     return (
       <Pantalla>
         <Encabezado titulo={t('cercaDeMi.titulo')} />
-        <Text style={{ color: tema.texto, fontSize: 16 }}>
+        <Text style={{ color: tema.texto, fontSize: tema.tipografia.cuerpo }}>
           {permiso === 'no' ? t('cercaDeMi.permisoNegado') : t('cercaDeMi.explicacion')}
         </Text>
         <Boton titulo={t('cercaDeMi.continuar')} onPress={pedir} />
-        {permiso === 'no' ? <Boton tema={claro} titulo={t('cercaDeMi.ajustes')} onPress={() => Linking.openSettings()} /> : null}
+        {permiso === 'no' ? <Boton variante="secundario" titulo={t('cercaDeMi.ajustes')} onPress={() => Linking.openSettings()} /> : null}
       </Pantalla>
     );
   }
@@ -99,7 +98,7 @@ export default function CercaDeMi() {
   const opcion = (e: Estado) => (
     <Boton
       key={e}
-      tema={estado === e ? tema : claro}
+      variante={estado === e ? 'principal' : 'secundario'}
       titulo={t(`cercaDeMi.${e}`)}
       accessibilityLabel={`${t('cercaDeMi.miEstado')}: ${t(`cercaDeMi.${e}`)}`}
       onPress={() => cambiarEstado(e)}
@@ -113,7 +112,7 @@ export default function CercaDeMi() {
         subtitulo={t('cercaDeMi.aproximada')}
       />
       {problemas.map((p) => (
-        <Text key={p} accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 16, fontWeight: '600' }}>
+        <Text key={p} accessibilityRole="alert" style={{ color: tema.aviso, fontSize: tema.tipografia.cuerpo, fontWeight: '600' }}>
           {t(`cercaDeMi.${p}`)}
         </Text>
       ))}
@@ -134,13 +133,13 @@ export default function CercaDeMi() {
       ))}
 
       <Text accessibilityRole="header" style={styles.seccion}>{t('cercaDeMi.grupo')}</Text>
-      <Text style={{ color: tema.texto, fontSize: 18 }}>{rellenar(t('cercaDeMi.codigo'), { codigo })}</Text>
-      <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('cercaDeMi.comoUnirse')}</Text>
+      <Text style={{ color: tema.texto, fontSize: tema.tipografia.subtitulo }}>{rellenar(t('cercaDeMi.codigo'), { codigo })}</Text>
+      <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.cuerpo }}>{t('cercaDeMi.comoUnirse')}</Text>
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  seccion: { color: tema.texto, fontSize: 20, fontWeight: '700', marginTop: 12 },
+  fila: { flexDirection: 'row', gap: tema.espaciado.m, flexWrap: 'wrap' },
+  seccion: { color: tema.texto, fontSize: tema.tipografia.seccion, fontWeight: '700', marginTop: tema.espaciado.m },
 });

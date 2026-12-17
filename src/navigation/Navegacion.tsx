@@ -1,6 +1,7 @@
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { BookOpen, BriefcaseMedical, ClipboardList, House } from 'lucide-react-native';
 
 import { temaNormal } from '../components/tema';
 import { t } from '../i18n';
@@ -33,11 +34,29 @@ const tema = {
 
 function Tabs() {
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }}>
-      <Tab.Screen name="Inicio" component={Inicio} options={{ title: t('tabs.inicio') }} />
-      <Tab.Screen name="Guias" component={Guias} options={{ title: t('tabs.guias') }} />
-      <Tab.Screen name="Botiquin" component={Botiquin} options={{ title: t('tabs.botiquin') }} />
-      <Tab.Screen name="Plan" component={Plan} options={{ title: t('tabs.plan') }} />
+    <Tab.Navigator
+      screenOptions={{ headerShown: false, tabBarActiveTintColor: temaNormal.acento, tabBarInactiveTintColor: temaNormal.textoSuave }}
+    >
+      <Tab.Screen
+        name="Inicio"
+        component={Inicio}
+        options={{ title: t('tabs.inicio'), tabBarIcon: ({ color, size }) => <House color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="Guias"
+        component={Guias}
+        options={{ title: t('tabs.guias'), tabBarIcon: ({ color, size }) => <BookOpen color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="Botiquin"
+        component={Botiquin}
+        options={{ title: t('tabs.botiquin'), tabBarIcon: ({ color, size }) => <BriefcaseMedical color={color} size={size} /> }}
+      />
+      <Tab.Screen
+        name="Plan"
+        component={Plan}
+        options={{ title: t('tabs.plan'), tabBarIcon: ({ color, size }) => <ClipboardList color={color} size={size} /> }}
+      />
     </Tab.Navigator>
   );
 }

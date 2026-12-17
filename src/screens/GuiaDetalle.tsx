@@ -74,10 +74,10 @@ export default function GuiaDetalle() {
 }
 
 const styles = StyleSheet.create({
-  insignia: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, fontWeight: '700' },
-  seccion: { gap: 4 },
-  subtitulo: { fontSize: 22, fontWeight: '700', marginTop: 8 },
-  paso: { minHeight: OBJETIVO_TACTIL_MIN, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  insignia: { alignSelf: 'flex-start', paddingHorizontal: tema.espaciado.m, paddingVertical: tema.espaciado.s, borderRadius: tema.radios.s, fontWeight: '700' },
+  seccion: { gap: tema.espaciado.xs },
+  subtitulo: { fontSize: tema.tipografia.seccion, fontWeight: '700', marginTop: tema.espaciado.s },
+  paso: { minHeight: OBJETIVO_TACTIL_MIN, flexDirection: 'row', alignItems: 'center', gap: tema.espaciado.m },
   casilla: { width: 28, height: 28, borderWidth: 2, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  texto: { flex: 1, fontSize: 16 },
+  texto: { flex: 1, fontSize: tema.tipografia.cuerpo },
 });

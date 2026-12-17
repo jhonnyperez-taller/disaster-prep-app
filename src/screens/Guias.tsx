@@ -27,7 +27,7 @@ export default function Guias() {
         />
       ))}
       {guiasOmitidas().map((nombre) => (
-        <Text key={nombre} accessibilityRole="alert" style={{ color: temaNormal.aviso, fontSize: 14 }}>
+        <Text key={nombre} accessibilityRole="alert" style={{ color: temaNormal.aviso, fontSize: temaNormal.tipografia.pequeno }}>
           {`${t('guias.omitida')}: ${nombre}`}
         </Text>
       ))}

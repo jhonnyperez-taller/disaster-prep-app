@@ -30,7 +30,7 @@ function Pie({ onGuardar, onCancelar }: { onGuardar: () => void; onCancelar: () 
   return (
     <View style={styles.fila}>
       <Boton titulo={t('plan.guardar')} onPress={onGuardar} />
-      <Boton titulo={t('plan.cancelar')} onPress={onCancelar} tema={{ ...tema, acento: tema.superficie, textoSobreAcento: tema.texto }} />
+      <Boton titulo={t('plan.cancelar')} onPress={onCancelar} variante="secundario" />
     </View>
   );
 }
@@ -105,7 +105,7 @@ function Chip({ texto, activo, onPress }: { texto: string; activo: boolean; onPr
       onPress={onPress}
       style={[styles.chip, { borderColor: tema.borde, backgroundColor: activo ? tema.acento : tema.superficie }]}
     >
-      <Text style={{ color: activo ? tema.textoSobreAcento : tema.texto, fontSize: 16 }}>{texto}</Text>
+      <Text style={{ color: activo ? tema.textoSobreAcento : tema.texto, fontSize: tema.tipografia.cuerpo }}>{texto}</Text>
     </Pressable>
   );
 }
@@ -129,7 +129,7 @@ function FormPersona({ id, onTerminar }: { id?: string; onTerminar: () => void }
   return (
     <>
       <Campo etiqueta={t('plan.nombre')} valor={nombre} onCambio={setNombre} error={intento && !nombre.trim() ? t('plan.errorNombre') : undefined} />
-      <Text style={{ color: tema.textoSuave, fontSize: 14 }}>{t('plan.rol')}</Text>
+      <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.pequeno }}>{t('plan.rol')}</Text>
       <View style={styles.chips}>
         {ROLES_PREDEFINIDOS.map((r) => (
           <Chip key={r} texto={r} activo={!otro && rol === r} onPress={() => { setOtro(false); setRol(r); }} />
@@ -151,10 +151,10 @@ function CompartirPlan({ onTerminar }: { onTerminar: () => void }) {
   return (
     <>
       {contenido.length > MAX_QR ? (
-        <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 16 }}>{t('plan.qrDemasiadoGrande')}</Text>
+        <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: tema.tipografia.cuerpo }}>{t('plan.qrDemasiadoGrande')}</Text>
       ) : (
         <>
-          <Text style={{ color: tema.texto, fontSize: 16 }}>{t('plan.compartirAyuda')}</Text>
+          <Text style={{ color: tema.texto, fontSize: tema.tipografia.cuerpo }}>{t('plan.compartirAyuda')}</Text>
           <View accessible accessibilityLabel={t('plan.qrPlan')} style={styles.marco}>
             <QRCode value={contenido} size={width - 64} ecl="L" backgroundColor="#FFFFFF" color="#000000" />
           </View>
@@ -187,7 +187,7 @@ function UnirsePlan({ onTerminar }: { onTerminar: () => void }) {
   if (!error) return <EscanerQr onLeido={alLeer} onCerrar={onTerminar} />;
   return (
     <>
-      <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: 16, fontWeight: '600' }}>{error}</Text>
+      <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: tema.tipografia.cuerpo, fontWeight: '600' }}>{error}</Text>
       <Boton titulo={t('comun.volver')} onPress={onTerminar} />
     </>
   );
@@ -198,11 +198,10 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
 }
 
 function Acciones({ nombre, onEditar, onBorrar }: { nombre: string; onEditar: () => void; onBorrar: () => void }) {
-  const claro = { ...tema, acento: tema.superficie, textoSobreAcento: tema.texto };
   return (
     <View style={styles.fila}>
-      <Boton titulo={t('plan.editarItem')} accessibilityLabel={`${t('plan.editarItem')} ${nombre}`} onPress={onEditar} tema={claro} />
-      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} tema={claro} />
+      <Boton titulo={t('plan.editarItem')} accessibilityLabel={`${t('plan.editarItem')} ${nombre}`} onPress={onEditar} variante="secundario" />
+      <Boton titulo={t('plan.borrar')} accessibilityLabel={`${t('plan.borrar')} ${nombre}`} onPress={onBorrar} variante="secundario" />
     </View>
   );
 }
@@ -212,7 +211,7 @@ function VistaPlan({ ir }: { ir: (v: Vista) => void }) {
   if (!plan) {
     return (
       <>
-        <Text style={{ color: tema.textoSuave, fontSize: 16 }}>{t('plan.vacio')}</Text>
+        <Text style={{ color: tema.textoSuave, fontSize: tema.tipografia.cuerpo }}>{t('plan.vacio')}</Text>
         <Boton titulo={t('plan.crear')} onPress={() => ir({ tipo: 'plan' })} />
         <Boton titulo={t('plan.unirse')} onPress={() => ir({ tipo: 'unirse' })} />
       </>
@@ -297,10 +296,10 @@ export default function Plan() {
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', gap: 12 },
-  item: { gap: 8 },
-  marco: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, alignSelf: 'center' },
-  seccion: { color: tema.texto, fontSize: 20, fontWeight: '700', marginTop: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: OBJETIVO_TACTIL_MIN, borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
+  fila: { flexDirection: 'row', gap: tema.espaciado.m },
+  item: { gap: tema.espaciado.s },
+  marco: { backgroundColor: '#FFFFFF', padding: tema.espaciado.l, borderRadius: tema.radios.m, alignSelf: 'center' },
+  seccion: { color: tema.texto, fontSize: tema.tipografia.seccion, fontWeight: '700', marginTop: tema.espaciado.m },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tema.espaciado.s },
+  chip: { minHeight: OBJETIVO_TACTIL_MIN, borderWidth: 1, borderRadius: tema.radios.s, paddingHorizontal: tema.espaciado.l, justifyContent: 'center' },
 });

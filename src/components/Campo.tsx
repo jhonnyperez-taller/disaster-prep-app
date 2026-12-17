@@ -13,9 +13,10 @@ type Props = {
 };
 
 export function Campo({ etiqueta, valor, onCambio, error, multilinea, teclado, tema = temaNormal }: Props) {
+  const { tipografia, espaciado, radios } = tema;
   return (
-    <View style={styles.contenedor}>
-      <Text style={[styles.etiqueta, { color: tema.textoSuave }]}>{etiqueta}</Text>
+    <View style={{ gap: espaciado.xs }}>
+      <Text style={{ color: tema.textoSuave, fontSize: tipografia.pequeno }}>{etiqueta}</Text>
       <TextInput
         accessibilityLabel={etiqueta}
         value={valor}
@@ -26,11 +27,17 @@ export function Campo({ etiqueta, valor, onCambio, error, multilinea, teclado, t
         style={[
           styles.input,
           multilinea && styles.multilinea,
-          { color: tema.texto, backgroundColor: tema.superficie, borderColor: error ? tema.aviso : tema.borde },
+          {
+            color: tema.texto,
+            backgroundColor: tema.superficie,
+            borderColor: error ? tema.aviso : tema.borde,
+            borderRadius: radios.s,
+            fontSize: tipografia.cuerpo,
+          },
         ]}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={[styles.error, { color: tema.aviso }]}>
+        <Text accessibilityRole="alert" style={{ color: tema.aviso, fontSize: tipografia.pequeno }}>
           {error}
         </Text>
       ) : null}
@@ -39,15 +46,6 @@ export function Campo({ etiqueta, valor, onCambio, error, multilinea, teclado, t
 }
 
 const styles = StyleSheet.create({
-  contenedor: { gap: 4 },
-  etiqueta: { fontSize: 14 },
-  input: {
-    minHeight: OBJETIVO_TACTIL_MIN,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    fontSize: 16,
-  },
+  input: { minHeight: OBJETIVO_TACTIL_MIN, borderWidth: 1, paddingHorizontal: 12 },
   multilinea: { minHeight: 96, textAlignVertical: 'top', paddingTop: 12 },
-  error: { fontSize: 14 },
 });
