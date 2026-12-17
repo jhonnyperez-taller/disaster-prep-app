@@ -140,7 +140,7 @@ function Activa({ sesion }: { sesion: Sesion }) {
       <Boton tema={tema} variante="fantasma" icono={LogOut} titulo={t('modoEmergencia.salir')} onPress={salir} />
 
       <Modal visible={eligiendo} animationType="slide" onRequestClose={() => setEligiendo(false)}>
-        <Pantalla tema={tema}>
+        <Pantalla tema={tema} modal>
           <Text style={styles.titulo}>{t('modoEmergencia.elegirContacto')}</Text>
           {contactos.map((c) => (
             <Boton
@@ -160,7 +160,7 @@ function Activa({ sesion }: { sesion: Sesion }) {
       </Modal>
 
       <Modal visible={avisando} animationType="slide" onRequestClose={() => setAvisando(false)}>
-        <Pantalla tema={tema}>
+        <Pantalla tema={tema} modal>
           <Text style={styles.titulo}>{t('modoEmergencia.elegirMensaje')}</Text>
           {mensajesAviso(plan?.puntoEncuentro).map(({ titulo, mensaje }) => (
             <Boton
